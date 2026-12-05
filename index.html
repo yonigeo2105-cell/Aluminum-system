@@ -45,7 +45,13 @@
         /* מסך כניסה */
         #loginScreen {
             position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
+            inset: 0;
+            top: 0; left: 0; right: 0; bottom: 0;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            max-height: 100dvh;
+            overflow: hidden;
             background: linear-gradient(135deg, #0d47a1 0%, #002171 100%);
             z-index: 10000;
             display: flex;
@@ -55,6 +61,7 @@
             color: white;
             transition: opacity 0.35s ease;
             padding: 20px;
+            touch-action: manipulation;
         }
         .login-box {
             background: white;
@@ -1221,6 +1228,7 @@
                 <button type="button" class="btn-action" style="background:var(--primary); color:white; flex:1;" onclick="openSignatureHubModal()">✍️ חתימת לקוח (מרחוק / במקום)</button>
                 <button type="button" class="btn-action" style="background:var(--success); color:white; flex:1;" onclick="convertCurrentQuoteToWorkLog()">✅ הצעה נסגרה - העבר ליומן עבודה</button>
             </div>
+            <button type="button" class="btn-action" style="margin-top:10px; width:100%; background:#2c5282; color:white;" onclick="openFactorySpecSheetFromQuote()">🏭 שלח שרטוטים ומפרט למפעל / ספק (ללא מחירים)</button>
         </div>
     </div>
 
@@ -1660,6 +1668,24 @@
 </div>
 
 <!-- מודאל סיום עבודה, תעודת אחריות ובקשת המלצה -->
+<!-- מודאל שליחת שרטוטים ומפרט למפעל / ספק (ללא מחירים) -->
+<div class="modal-overlay" id="factorySpecModal">
+    <div class="modal-content wide-modal">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
+            <h3 id="factorySpecModalTitle" style="margin:0; color:#2c5282;">🏭 מפרט ושרטוטים למפעל / ספק (ללא מחירים)</h3>
+            <button type="button" class="btn-mini-action" style="background:#e2e8f0;" onclick="closeModal('factorySpecModal')">סגור ✖</button>
+        </div>
+        <div style="background:#ebf8ff; border:1px solid #90cdf9; border-radius:10px; padding:10px 12px; font-size:13px; color:#1a365d; margin-bottom:12px;">
+            <strong>שים לב:</strong> מסמך זה מיועד למפעל / ספק לקבלת הצעת מחיר או ייצור — כולל את כל השרטוטים והמפרט הטכני <strong>ללא שום מחיר ללקוח</strong>.
+        </div>
+        <div class="row" style="margin-bottom:12px;">
+            <button type="button" class="btn-login" style="background:#2c5282; margin:0; flex:1;" onclick="printCurrentFactorySpecSheet()">🖨️ הדפס / שמור PDF למפעל</button>
+            <button type="button" class="btn-login" style="background:var(--whatsapp); margin:0; flex:1;" onclick="sendCurrentFactorySpecWhatsapp()">💬 שלח מפרט למפעל בוואטסאפ</button>
+        </div>
+        <div id="factorySpecPreviewBody" style="max-height:60vh; overflow-y:auto; border:1px solid var(--border); border-radius:12px; padding:12px; background:#f8fafc;"></div>
+    </div>
+</div>
+
 <div class="modal-overlay" id="jobCompletionModal">
     <div class="modal-content">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
@@ -2215,6 +2241,11 @@
             prgDir: getVal('.prg-dir', 'width'),
             prgGutter: getChk('.prg-gutter'),
             prgSketchMode: card.dataset.prgSketchMode || 'both',
+            prgWBack: getVal('.prg-w-back', ''),
+            prgWFront: getVal('.prg-w-front', ''),
+            prgDRight: getVal('.prg-d-right', ''),
+            prgDLeft: getVal('.prg-d-left', ''),
+            prgCutouts: getPergolaCutoutsFromCard(card),
             // fence Stage 2
             fenceKind: getVal('.fence-kind', 'fence_only'),
             fenceFields: getVal('.fence-fields', '1'),
@@ -2338,6 +2369,19 @@
         setVal('.prg-led', d.prgLed);
         setVal('.prg-dir', d.prgDir);
         setChk('.prg-gutter', d.prgGutter);
+        setVal('.prg-w-back', d.prgWBack || '');
+        setVal('.prg-w-front', d.prgWFront || '');
+        setVal('.prg-d-right', d.prgDRight || '');
+        setVal('.prg-d-left', d.prgDLeft || '');
+        if (d.prgWBack || d.prgWFront || d.prgDRight || d.prgDLeft) {
+            const box4 = card.querySelector('.prg-4sides-box');
+            if (box4) box4.style.display = 'block';
+        }
+        if (Array.isArray(d.prgCutouts) && d.prgCutouts.length) {
+            const cList = card.querySelector('.prg-cutouts-list');
+            if (cList) cList.innerHTML = '';
+            d.prgCutouts.forEach(cut => addPergolaCutoutRow(card, cut));
+        }
 
         setVal('.fence-kind', d.fenceKind);
         setVal('.fence-fields', d.fenceFields);
@@ -3222,7 +3266,25 @@
                     <label class="checkbox-row" style="margin:0;"><input type="checkbox" class="prg-gutter" checked onchange="refreshLiveSketchIfOpen(this.closest('.card'))"> <span>כולל מרזב ניקוז</span></label>
                 </div>
             </div>
-            <label style="margin-top:6px; color:var(--primary);">בחר אופן תצוגת שרטוט פרגולה:</label>
+            <div style="margin-top:10px; padding:10px; background:#f8fafc; border:1px solid var(--border); border-radius:10px;">
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <button type="button" class="btn-mini-action" style="background:white; color:var(--primary); border-color:#90caf9;" onclick="togglePergolaFourSides(this)">📐 התאם 4 צלעות (טרפז / אלכסון)</button>
+                    <button type="button" class="btn-mini-action" style="background:#ebf8ff; color:#2b6cb0; border-color:#90caf9;" onclick="addPergolaCutoutRow(this.closest('.card'))">➕ הוסף פינוי (מגרעת)</button>
+                </div>
+                <div class="prg-4sides-box" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
+                    <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">הזן מידה שונה רק בצלע שאינה שווה (השאר ריק כדי להשתמש ברוחב/יציאה הכלליים):</div>
+                    <div class="row">
+                        <div><label style="font-size:12px;">רוחב אחורי (קיר)</label><input type="number" class="prg-w-back" placeholder="כמו רוחב" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
+                        <div><label style="font-size:12px;">רוחב קדמי (חזית)</label><input type="number" class="prg-w-front" placeholder="כמו רוחב" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
+                    </div>
+                    <div class="row">
+                        <div><label style="font-size:12px;">עומק צד ימין</label><input type="number" class="prg-d-right" placeholder="כמו יציאה" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
+                        <div><label style="font-size:12px;">עומק צד שמאל</label><input type="number" class="prg-d-left" placeholder="כמו יציאה" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
+                    </div>
+                </div>
+                <div class="prg-cutouts-list" style="margin-top:6px;"></div>
+            </div>
+            <label style="margin-top:8px; color:var(--primary);">בחר אופן תצוגת שרטוט פרגולה:</label>
             <div class="view-mode-pills">
                 <button type="button" class="view-pill ${curMode==='plan'?'active':''}" data-mode="plan" onclick="setPergolaSketchMode(this, 'plan')">📐 מבט על (שדות וגג)</button>
                 <button type="button" class="view-pill ${curMode==='elevation'?'active':''}" data-mode="elevation" onclick="setPergolaSketchMode(this, 'elevation')">🏛️ מבט חזית ועמודים</button>
@@ -3676,6 +3738,18 @@
             const hasGutter = card.querySelector('.prg-gutter').checked;
             specsLines.push(`התקנה: ${isStand ? `עומדת (${postsCnt} עמודים, גובה ${postH} ס"מ)` : 'תלויה'} | חלוקה: ${fieldsCnt} שדות`);
             specsLines.push(`הצללה: ${prgDirEl.options[prgDirEl.selectedIndex].text}${roofCover !== 'none' ? ` | קירוי: ${roofCover}` : ''}${ledVal !== 'none' ? ` | ${ledVal}` : ''}${hasGutter ? ' | כולל מרזב' : ''}`);
+            const pGeom = getPergolaGeometryFromCard(card);
+            if (pGeom.isCustomSides) {
+                specsLines.push(`מידות 4 צלעות: אחורי ${pGeom.wBack} ס"מ | קדמי ${pGeom.wFront} ס"מ | ימין ${pGeom.dRight} ס"מ | שמאל ${pGeom.dLeft} ס"מ`);
+            }
+            if (pGeom.cutouts.length) {
+                const edgeNames = { back: 'קורה אחורית', front: 'חזית', right: 'צד ימין', left: 'צד שמאל' };
+                const cutDesc = pGeom.cutouts.map((ct, i) => {
+                    const posTxt = ct.offset > 0 ? `במרחק ${ct.offset} ס"מ מהפינה` : 'צמוד לפינה';
+                    return `פינוי ${i + 1} (${edgeNames[ct.edge] || ct.edge}, ${posTxt}): ${ct.width}×${ct.depth} ס"מ`;
+                }).join(' | ');
+                specsLines.push(`פינויים / מגרעות: ${cutDesc}`);
+            }
         } else if (type === 'fence') {
             const fKindEl = card.querySelector('.fence-kind');
             const fFields = card.querySelector('.fence-fields') ? card.querySelector('.fence-fields').value : '1';
@@ -4348,7 +4422,8 @@
             const prgDir = card.querySelector('.prg-dir').value;
             const hasGutter = card.querySelector('.prg-gutter').checked;
             const mode = card.dataset.prgSketchMode || 'both';
-            const prgOpts = { prgFields, prgPostsCount, prgRoofCover, prgLed, isRealistic, pal };
+            const prgGeom = getPergolaGeometryFromCard(card);
+            const prgOpts = { prgFields, prgPostsCount, prgRoofCover, prgLed, isRealistic, pal, prgGeom };
 
             if (mode === 'plan') {
                 drawPergolaPlanView(c, 200, 185, 800, 560, w, depth, isStand, prgDir, hasGutter, prgOpts);
@@ -4412,6 +4487,35 @@
             startX = (pktDir === 'right') ? ((1200 - (dw + pktW)) / 2) : ((1200 - (dw + pktW)) / 2 + pktW);
         }
 
+        const isExternalMonoBox = hasMonoblock && monoBoxType === 'חיצוני';
+        const isExternalStandaloneShutter = (type === 'shutter' && card.querySelector('.sht-box') && card.querySelector('.sht-box').value === 'external');
+        let extBoxPxH = 0;
+        if (isExternalMonoBox) {
+            extBoxPxH = Math.min(76, Math.max(44, dh * Math.min(0.22, Math.max(0.13, monoH / Math.max(h, 60)))));
+            if (startY - extBoxPxH < 152) {
+                const neededShift = 152 - (startY - extBoxPxH);
+                const availBelow = (760 - (startY + dh));
+                if (neededShift <= availBelow) {
+                    startY += neededShift;
+                } else {
+                    const scaleDown = Math.max(0.75, (maxDrawH - extBoxPxH) / Math.max(1, dh));
+                    dh *= scaleDown;
+                    dw *= scaleDown;
+                    startX = (1200 - dw) / 2;
+                    startY = 156 + extBoxPxH + ((maxDrawH - extBoxPxH) - dh) / 2;
+                }
+            }
+        } else if (isExternalStandaloneShutter) {
+            extBoxPxH = Math.min(72, Math.max(44, dh * 0.16));
+            if (startY - extBoxPxH < 152) {
+                const scaleDown = Math.max(0.78, (maxDrawH - extBoxPxH) / Math.max(1, dh));
+                dh *= scaleDown;
+                dw *= scaleDown;
+                startX = (1200 - dw) / 2;
+                startY = 156 + extBoxPxH + ((maxDrawH - extBoxPxH) - dh) / 2;
+            }
+        }
+
         const origStartX = startX;
         const origStartY = startY;
         const origDw = dw;
@@ -4430,35 +4534,56 @@
         c.strokeStyle = isRealistic ? pal.border : "#1a202c";
         c.lineWidth = 3;
 
-        // --- ציור ארגז תריס עליון בחלון ---
+        // --- ציור ארגז תריס עליון בחלון / דלת ---
         if (hasMonoblock) {
-            const boxRatio = Math.min(0.26, Math.max(0.14, monoH / Math.max(h, 60)));
-            const boxPxH = dh * boxRatio;
-            c.save();
-            if (monoBoxType === 'פנימי סמוי' && !isRealistic) {
-                c.fillStyle = "#f7fafc";
-                c.fillRect(startX, startY, dw, boxPxH);
-                c.setLineDash([8, 6]);
-                c.strokeStyle = "#4a5568";
-                c.strokeRect(startX, startY, dw, boxPxH);
-            } else {
-                c.fillStyle = isRealistic ? pal.main : "#edf2f7";
-                c.fillRect(startX, startY, dw, boxPxH);
+            if (isExternalMonoBox) {
+                // ארגז חיצוני יושב מעל הפתח כיחידה נפרדת ולא נוגס במידות הפתח!
+                const boxY = startY - extBoxPxH;
+                c.save();
+                c.fillStyle = isRealistic ? pal.main : "#e2e8f0";
+                c.fillRect(startX - 4, boxY, dw + 8, extBoxPxH);
                 c.strokeStyle = isRealistic ? pal.border : "#1a202c";
-                c.strokeRect(startX, startY, dw, boxPxH);
+                c.lineWidth = 3;
+                c.strokeRect(startX - 4, boxY, dw + 8, extBoxPxH);
                 c.strokeStyle = isRealistic ? pal.light : "#a0aec0";
                 c.lineWidth = 1.5;
-                for (let y = 8; y < boxPxH; y += 8) {
-                    c.beginPath(); c.moveTo(startX, startY + y); c.lineTo(startX + dw, startY + y); c.stroke();
+                for (let y = 8; y < extBoxPxH; y += 8) {
+                    c.beginPath(); c.moveTo(startX - 4, boxY + y); c.lineTo(startX + dw + 4, boxY + y); c.stroke();
                 }
+                c.fillStyle = isRealistic ? pal.textOnMain : "#1a202c";
+                c.font = "bold 15px Rubik, Arial";
+                c.fillText(`ארגז חיצוני מעל הפתח (${monoH} ס"מ)`, startX + dw / 2, boxY + extBoxPxH / 2 + 5);
+                c.restore();
+                drawVertDim(c, origStartX - 52, boxY, startY, `ארגז חיצוני: ${monoH}`, 'left', '#2b6cb0');
+            } else {
+                const boxRatio = Math.min(0.26, Math.max(0.14, monoH / Math.max(h, 60)));
+                const boxPxH = dh * boxRatio;
+                c.save();
+                if (monoBoxType === 'פנימי סמוי' && !isRealistic) {
+                    c.fillStyle = "#f7fafc";
+                    c.fillRect(startX, startY, dw, boxPxH);
+                    c.setLineDash([8, 6]);
+                    c.strokeStyle = "#4a5568";
+                    c.strokeRect(startX, startY, dw, boxPxH);
+                } else {
+                    c.fillStyle = isRealistic ? pal.main : "#edf2f7";
+                    c.fillRect(startX, startY, dw, boxPxH);
+                    c.strokeStyle = isRealistic ? pal.border : "#1a202c";
+                    c.strokeRect(startX, startY, dw, boxPxH);
+                    c.strokeStyle = isRealistic ? pal.light : "#a0aec0";
+                    c.lineWidth = 1.5;
+                    for (let y = 8; y < boxPxH; y += 8) {
+                        c.beginPath(); c.moveTo(startX, startY + y); c.lineTo(startX + dw, startY + y); c.stroke();
+                    }
+                }
+                c.fillStyle = isRealistic ? pal.textOnMain : "#2d3748";
+                c.font = "bold 16px Rubik, Arial";
+                c.fillText(`ארגז ${monoBoxType} (${monoH} ס"מ)`, startX + dw / 2, startY + boxPxH / 2 + 6);
+                c.restore();
+                drawVertDim(c, origStartX - 48, startY, startY + boxPxH, `ארגז: ${monoH}`, 'left', '#4a5568');
+                startY += boxPxH;
+                dh -= boxPxH;
             }
-            c.fillStyle = isRealistic ? pal.textOnMain : "#2d3748";
-            c.font = "bold 16px Rubik, Arial";
-            c.fillText(`ארגז ${monoBoxType} (${monoH} ס"מ)`, startX + dw / 2, startY + boxPxH / 2 + 6);
-            c.restore();
-            drawVertDim(c, origStartX - 48, startY, startY + boxPxH, `ארגז: ${monoH}`, 'left', '#4a5568');
-            startY += boxPxH;
-            dh -= boxPxH;
         }
 
         // --- 2. מקלחונים ---
@@ -4893,25 +5018,39 @@
         } else if (type === 'shutter') {
             // --- 8. תריסים ---
             const isHidden = card.querySelector('.sht-box').value === 'hidden';
-            const boxH = dh * 0.16;
-            const bodyY = startY + boxH;
-            const bodyH = dh - boxH;
-
-            c.save();
-            if (isHidden && !isRealistic) {
-                c.setLineDash([6, 6]);
-                c.fillStyle = "#f7fafc";
-                c.fillRect(startX, startY, dw, boxH);
-                c.strokeRect(startX, startY, dw, boxH);
-            } else {
+            if (!isHidden) {
+                // ארגז חיצוני מעל הפתח כיחידה עצמאית
+                const boxY = startY - extBoxPxH;
+                c.save();
                 c.fillStyle = isRealistic ? pal.main : "#cbd5e0";
+                c.fillRect(startX - 4, boxY, dw + 8, extBoxPxH);
+                c.strokeStyle = isRealistic ? pal.border : "#1a202c";
+                c.lineWidth = 3;
+                c.strokeRect(startX - 4, boxY, dw + 8, extBoxPxH);
+                c.fillStyle = isRealistic ? pal.textOnMain : "#1a202c";
+                c.font = "bold 15px Rubik, Arial";
+                c.fillText("ארגז חיצוני (מעל הפתח)", startX + dw / 2, boxY + extBoxPxH / 2 + 5);
+                c.restore();
+                drawVertDim(c, origStartX - 52, boxY, startY, "ארגז חיצוני", 'left', '#2b6cb0');
+                drawLouversInRect(c, startX + 6, startY + 6, dw - 12, dh - 12, pal, isRealistic);
+                draw3DFrameRect(c, startX, startY, dw, dh, 9, pal, isRealistic);
+            } else {
+                const boxH = dh * 0.16;
+                const bodyY = startY + boxH;
+                const bodyH = dh - boxH;
+                c.save();
+                if (!isRealistic) {
+                    c.setLineDash([6, 6]);
+                    c.fillStyle = "#f7fafc";
+                } else {
+                    c.fillStyle = pal.main;
+                }
                 c.fillRect(startX, startY, dw, boxH);
                 c.strokeRect(startX, startY, dw, boxH);
+                c.restore();
+                drawLouversInRect(c, startX + 6, bodyY, dw - 12, bodyH, pal, isRealistic);
+                draw3DFrameRect(c, startX, startY, dw, dh, 9, pal, isRealistic);
             }
-            c.restore();
-
-            drawLouversInRect(c, startX + 6, bodyY, dw - 12, bodyH, pal, isRealistic);
-            draw3DFrameRect(c, startX, startY, dw, dh, 9, pal, isRealistic);
         } else if (type === 'fence') {
             // --- 9. גדרות ושערים ---
             const fKind = card.querySelector('.fence-kind') ? card.querySelector('.fence-kind').value : 'fence_only';
@@ -4981,7 +5120,8 @@
             ? (origStartY + origDh + 74)
             : (origStartY + origDh + 48);
         drawHorizDim(c, origStartX, origStartX + origDw, bottomDimY, `רוחב כללי: ${w} ס"מ`);
-        drawVertDim(c, rightEdgeForDim + 52, origStartY, origStartY + origDh, `גובה כללי: ${h} ס"מ`, 'right');
+        const heightDimLabel = (isExternalMonoBox || isExternalStandaloneShutter) ? `גובה פתח נקי: ${h} ס"מ` : `גובה כללי: ${h} ס"מ`;
+        drawVertDim(c, rightEdgeForDim + 52, origStartY, origStartY + origDh, heightDimLabel, 'right');
 
         return cnv;
     }
@@ -4993,73 +5133,189 @@
         const ledVal = opts.prgLed || 'none';
         const isRealistic = !!opts.isRealistic;
         const pal = opts.pal || { main: '#2d3748', light: '#4a5568', border: '#1a202c' };
+        const geom = opts.prgGeom || { wBack: wCm, wFront: wCm, dRight: depthCm, dLeft: depthCm, isCustomSides: false, cutouts: [] };
+
+        const wBack = Math.max(20, geom.wBack || wCm);
+        const wFront = Math.max(20, geom.wFront || wCm);
+        const dRight = Math.max(20, geom.dRight || depthCm);
+        const dLeft = Math.max(20, geom.dLeft || depthCm);
+        const cutouts = Array.isArray(geom.cutouts) ? geom.cutouts : [];
+        const hasCustomShape = geom.isCustomSides || cutouts.length > 0;
 
         ctx.save();
         ctx.fillStyle = "#0d47a1";
-        ctx.font = "bold 21px Rubik, Arial";
+        ctx.font = "bold 20px Rubik, Arial";
         ctx.textAlign = "center";
-        ctx.fillText(`מבט על - תוכנית גג (${fields} ${fields === 1 ? 'שדה' : 'שדות'})`, boxX + boxW / 2, boxY - 16);
+        const shapeBadge = hasCustomShape ? ' • צורנית' : '';
+        ctx.fillText(`מבט על - תוכנית גג (${fields} ${fields === 1 ? 'שדה' : 'שדות'}${shapeBadge})`, boxX + boxW / 2, boxY - 16);
 
-        const rawRatio = Math.max(0.2, wCm / Math.max(1, depthCm));
+        const maxWcm = Math.max(wBack, wFront);
+        const maxDcm = Math.max(dRight, dLeft);
+        const rawRatio = Math.max(0.25, maxWcm / Math.max(1, maxDcm));
         const visRatio = Math.max(0.55, Math.min(1.85, rawRatio));
-        const maxW = boxW - 110;
-        const maxH = boxH - 130;
+        const maxW = boxW - 135;
+        const maxH = boxH - 155;
         let dw, dh;
         if (visRatio > (maxW / maxH)) {
             dw = maxW; dh = maxW / visRatio;
         } else {
             dh = maxH; dw = maxH * visRatio;
         }
+        const scaleX = dw / maxWcm;
+        const scaleY = dh / maxDcm;
         const sx = boxX + (boxW - dw) / 2;
-        const sy = boxY + 25 + (maxH - dh) / 2;
+        const sy = boxY + 38 + (maxH - dh) / 2;
 
+        const pt = (xCm, yCm) => ({ x: sx + xCm * scaleX, y: sy + yCm * scaleY });
+        const backOffset = (maxWcm - wBack) / 2;
+        const frontOffset = (maxWcm - wFront) / 2;
+        const BL = { x: backOffset, y: 0 };
+        const BR = { x: backOffset + wBack, y: 0 };
+        const FR = { x: frontOffset + wFront, y: dRight };
+        const FL = { x: frontOffset, y: dLeft };
+
+        const edgesDef = [
+            { name: 'back',  a: BL, b: BR, lenCm: wBack },
+            { name: 'right', a: BR, b: FR, lenCm: dRight },
+            { name: 'front', a: FR, b: FL, lenCm: wFront },
+            { name: 'left',  a: FL, b: BL, lenCm: dLeft }
+        ];
+
+        const polyCm = [];
+        const notchRectsPx = [];
+        const edgeSegmentsMap = {};
+
+        edgesDef.forEach(ed => {
+            const dx = ed.b.x - ed.a.x;
+            const dy = ed.b.y - ed.a.y;
+            const geomLen = Math.hypot(dx, dy) || 1;
+            const ux = dx / geomLen;
+            const uy = dy / geomLen;
+            const nx = -uy;
+            const ny = ux;
+
+            const edgeCuts = cutouts
+                .filter(c => c.edge === ed.name && c.width > 0 && c.depth > 0)
+                .map(c => ({
+                    offset: Math.max(0, Math.min(ed.lenCm - 5, c.offset || 0)),
+                    width: Math.max(5, Math.min(ed.lenCm - 2, c.width)),
+                    depth: Math.max(5, Math.min(Math.min(maxWcm, maxDcm) * 0.75, c.depth))
+                }))
+                .sort((a, b) => a.offset - b.offset);
+
+            const segments = [];
+            let cursorCm = 0;
+            polyCm.push({ x: ed.a.x, y: ed.a.y });
+
+            edgeCuts.forEach(ct => {
+                const startCm = Math.max(cursorCm, ct.offset);
+                const endCm = Math.min(ed.lenCm, startCm + ct.width);
+                if (endCm <= startCm) return;
+
+                if (startCm > cursorCm) {
+                    segments.push({ from: cursorCm, to: startCm, len: Math.round(startCm - cursorCm), isCut: false });
+                }
+                const t1 = startCm / ed.lenCm;
+                const t2 = endCm / ed.lenCm;
+                const p1 = { x: ed.a.x + dx * t1, y: ed.a.y + dy * t1 };
+                const p2 = { x: ed.a.x + dx * t2, y: ed.a.y + dy * t2 };
+                const p1In = { x: p1.x + nx * ct.depth, y: p1.y + ny * ct.depth };
+                const p2In = { x: p2.x + nx * ct.depth, y: p2.y + ny * ct.depth };
+
+                if (startCm > 0.01) polyCm.push(p1);
+                else polyCm[polyCm.length - 1] = p1In;
+
+                if (startCm > 0.01) polyCm.push(p1In);
+                polyCm.push(p2In);
+                if (endCm < ed.lenCm - 0.01) polyCm.push(p2);
+
+                notchRectsPx.push({
+                    pts: [pt(p1.x, p1.y), pt(p2.x, p2.y), pt(p2In.x, p2In.y), pt(p1In.x, p1In.y)],
+                    label: `${Math.round(endCm - startCm)}×${Math.round(ct.depth)}`
+                });
+
+                segments.push({ from: startCm, to: endCm, len: Math.round(endCm - startCm), depth: Math.round(ct.depth), isCut: true });
+                cursorCm = endCm;
+            });
+
+            if (cursorCm < ed.lenCm) {
+                segments.push({ from: cursorCm, to: ed.lenCm, len: Math.round(ed.lenCm - cursorCm), isCut: false });
+            }
+            edgeSegmentsMap[ed.name] = { ed, segments };
+        });
+
+        const polyPx = polyCm.map(p => pt(p.x, p.y));
+
+        const blPx = pt(BL.x, BL.y);
+        const brPx = pt(BR.x, BR.y);
         ctx.fillStyle = "#cbd5e0";
-        ctx.fillRect(sx - 20, sy - 16, dw + 40, 14);
+        ctx.fillRect(blPx.x - 18, blPx.y - 16, (brPx.x - blPx.x) + 36, 14);
         ctx.fillStyle = "#2d3748";
-        ctx.font = "bold 14px Rubik, Arial";
-        ctx.fillText("קיר המבנה", sx + dw / 2, sy - 4);
+        ctx.font = "bold 13px Rubik, Arial";
+        ctx.fillText("קיר המבנה", (blPx.x + brPx.x) / 2, blPx.y - 4);
 
+        notchRectsPx.forEach(nr => {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(nr.pts[0].x, nr.pts[0].y);
+            for (let i = 1; i < nr.pts.length; i++) ctx.lineTo(nr.pts[i].x, nr.pts[i].y);
+            ctx.closePath();
+            ctx.fillStyle = "rgba(229, 62, 62, 0.08)";
+            ctx.fill();
+            ctx.setLineDash([5, 4]);
+            ctx.strokeStyle = "#e53e3e";
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+            const cx = (nr.pts[0].x + nr.pts[1].x + nr.pts[2].x + nr.pts[3].x) / 4;
+            const cy = (nr.pts[0].y + nr.pts[1].y + nr.pts[2].y + nr.pts[3].y) / 4;
+            ctx.setLineDash([]);
+            ctx.fillStyle = "#c53030";
+            ctx.font = "bold 12px Rubik, Arial";
+            ctx.fillText(`פינוי`, cx, cy - 3);
+            ctx.fillText(nr.label, cx, cy + 12);
+            ctx.restore();
+        });
+
+        const tracePoly = () => {
+            ctx.beginPath();
+            ctx.moveTo(polyPx[0].x, polyPx[0].y);
+            for (let i = 1; i < polyPx.length; i++) ctx.lineTo(polyPx[i].x, polyPx[i].y);
+            ctx.closePath();
+        };
+
+        ctx.save();
+        tracePoly();
         if (roofCover !== 'none') {
-            ctx.fillStyle = "rgba(186, 230, 253, 0.45)";
+            ctx.fillStyle = "rgba(186, 230, 253, 0.48)";
         } else {
             ctx.fillStyle = isRealistic ? "#f1f5f9" : "#f8fafc";
         }
-        ctx.fillRect(sx, sy, dw, dh);
+        ctx.fill();
+        ctx.clip();
 
-        ctx.save();
-        ctx.beginPath(); ctx.rect(sx + 8, sy + 8, dw - 16, dh - 16); ctx.clip();
         ctx.strokeStyle = isRealistic ? pal.main : "#4a5568";
-        ctx.lineWidth = isRealistic ? 5.5 : 3;
+        ctx.lineWidth = isRealistic ? 5 : 2.8;
         const step = 18;
         if (prgDir === 'width' || prgDir === 'grid') {
-            for (let y = sy + 14; y < sy + dh - 8; y += step) {
-                ctx.beginPath(); ctx.moveTo(sx + 8, y); ctx.lineTo(sx + dw - 8, y); ctx.stroke();
+            for (let y = sy + 12; y < sy + dh - 4; y += step) {
+                ctx.beginPath(); ctx.moveTo(sx, y); ctx.lineTo(sx + dw, y); ctx.stroke();
             }
         }
         if (prgDir === 'length' || prgDir === 'grid') {
-            for (let x = sx + 14; x < sx + dw - 8; x += step) {
-                ctx.beginPath(); ctx.moveTo(x, sy + 8); ctx.lineTo(x, sy + dh - 8); ctx.stroke();
+            for (let x = sx + 12; x < sx + dw - 4; x += step) {
+                ctx.beginPath(); ctx.moveTo(x, sy); ctx.lineTo(x, sy + dh); ctx.stroke();
             }
         }
-        ctx.restore();
 
         const fieldPxW = dw / fields;
-        const fieldCmW = Math.round((wCm / fields) * 10) / 10;
+        const fieldCmW = Math.round((wFront / fields) * 10) / 10;
         for (let i = 1; i < fields; i++) {
             const bx = sx + i * fieldPxW;
             ctx.fillStyle = isRealistic ? pal.main : "#1a202c";
             ctx.fillRect(bx - 5, sy, 10, dh);
         }
-        if (fields > 1) {
-            for (let i = 0; i < fields; i++) {
-                const fx1 = sx + i * fieldPxW;
-                const fx2 = fx1 + fieldPxW;
-                drawHorizDim(ctx, fx1 + 3, fx2 - 3, sy + dh + 32, `שדה ${i + 1}: ${fieldCmW}`, '#2b6cb0');
-            }
-        }
 
         if (ledVal !== 'none') {
-            ctx.save();
             ctx.fillStyle = "#f6ad55";
             for (let i = 0; i <= fields; i++) {
                 const lx = sx + i * fieldPxW;
@@ -5067,17 +5323,32 @@
                     ctx.beginPath(); ctx.arc(lx, ly, 5.5, 0, Math.PI * 2); ctx.fill();
                 }
             }
-            ctx.restore();
         }
+        ctx.restore();
 
-        draw3DFrameRect(ctx, sx, sy, dw, dh, 8, pal, isRealistic);
+        ctx.save();
+        tracePoly();
+        ctx.strokeStyle = isRealistic ? pal.border : "#1a202c";
+        ctx.lineWidth = isRealistic ? 8 : 5;
+        ctx.lineJoin = "miter";
+        ctx.stroke();
+        if (isRealistic) {
+            tracePoly();
+            ctx.strokeStyle = pal.main;
+            ctx.lineWidth = 4;
+            ctx.stroke();
+        }
+        ctx.restore();
 
+        const flPx = pt(FL.x, FL.y);
+        const frPx = pt(FR.x, FR.y);
         if (isStand) {
             ctx.fillStyle = isRealistic ? pal.border : "#0d47a1";
             for (let p = 0; p < postsCnt; p++) {
                 const ratio = (postsCnt === 1) ? 0.5 : (p / (postsCnt - 1));
-                const px = sx + ratio * (dw - 22);
-                ctx.fillRect(px, sy + dh - 20, 22, 22);
+                const px = flPx.x + ratio * (frPx.x - flPx.x) - 10;
+                const py = flPx.y + ratio * (frPx.y - flPx.y) - 10;
+                ctx.fillRect(px, py, 20, 20);
             }
         }
 
@@ -5087,15 +5358,65 @@
             ctx.lineWidth = 4;
             ctx.setLineDash([10, 6]);
             ctx.beginPath();
-            ctx.moveTo(sx + 4, sy + dh + 8);
-            ctx.lineTo(sx + dw - 4, sy + dh + 8);
+            ctx.moveTo(flPx.x + 4, flPx.y + 8);
+            ctx.lineTo(frPx.x - 4, frPx.y + 8);
             ctx.stroke();
             ctx.restore();
         }
 
-        const totalDimY = (fields > 1) ? (sy + dh + 66) : (sy + dh + 40);
-        drawHorizDim(ctx, sx, sx + dw, totalDimY, `רוחב כללי: ${wCm} ס"מ`);
-        drawVertDim(ctx, sx + dw + 42, sy, sy + dh, `יציאה: ${depthCm} ס"מ`, 'right');
+        if (fields > 1 && !(edgeSegmentsMap.front && edgeSegmentsMap.front.segments.length > 1)) {
+            for (let i = 0; i < fields; i++) {
+                const fx1 = sx + i * fieldPxW;
+                const fx2 = fx1 + fieldPxW;
+                drawHorizDim(ctx, fx1 + 3, fx2 - 3, sy + dh + 28, `שדה ${i + 1}: ${fieldCmW}`, '#2b6cb0');
+            }
+        }
+
+        const drawEdgeSegmentDims = (edgeName) => {
+            const info = edgeSegmentsMap[edgeName];
+            if (!info || info.segments.length <= 1) return false;
+            const { ed, segments } = info;
+            segments.forEach(seg => {
+                const t1 = seg.from / ed.lenCm;
+                const t2 = seg.to / ed.lenCm;
+                const p1 = pt(ed.a.x + (ed.b.x - ed.a.x) * t1, ed.a.y + (ed.b.y - ed.a.y) * t1);
+                const p2 = pt(ed.a.x + (ed.b.x - ed.a.x) * t2, ed.a.y + (ed.b.y - ed.a.y) * t2);
+                const col = seg.isCut ? '#c53030' : '#2b6cb0';
+                const lbl = seg.isCut ? `פינוי ${seg.len}` : `${seg.len}`;
+                if (edgeName === 'back') {
+                    drawHorizDim(ctx, p1.x, p2.x, sy - 28, lbl, col);
+                } else if (edgeName === 'front') {
+                    drawHorizDim(ctx, p2.x, p1.x, sy + dh + 26, lbl, col);
+                } else if (edgeName === 'right') {
+                    drawVertDim(ctx, sx + dw + 26, p1.y, p2.y, lbl, 'right', col);
+                } else if (edgeName === 'left') {
+                    drawVertDim(ctx, sx - 26, p2.y, p1.y, lbl, 'left', col);
+                }
+            });
+            return true;
+        };
+
+        const backHasSegs = drawEdgeSegmentDims('back');
+        const frontHasSegs = drawEdgeSegmentDims('front');
+        const rightHasSegs = drawEdgeSegmentDims('right');
+        const leftHasSegs = drawEdgeSegmentDims('left');
+
+        const frontDimY = (frontHasSegs || fields > 1) ? (sy + dh + 62) : (sy + dh + 38);
+        drawHorizDim(ctx, flPx.x, frPx.x, frontDimY, geom.isCustomSides ? `חזית: ${wFront} ס"מ` : `רוחב כללי: ${wFront} ס"מ`);
+
+        if (geom.isCustomSides || backHasSegs) {
+            const backDimY = backHasSegs ? (sy - 54) : (sy - 30);
+            drawHorizDim(ctx, blPx.x, brPx.x, backDimY, `אחורי (קיר): ${wBack} ס"מ`, '#2d3748');
+        }
+
+        const rightDimX = rightHasSegs ? (sx + dw + 68) : (sx + dw + 40);
+        drawVertDim(ctx, rightDimX, brPx.y, frPx.y, geom.isCustomSides ? `ימין: ${dRight} ס"מ` : `יציאה: ${dRight} ס"מ`, 'right');
+
+        if (geom.isCustomSides || leftHasSegs) {
+            const leftDimX = leftHasSegs ? (sx - 68) : (sx - 40);
+            drawVertDim(ctx, leftDimX, blPx.y, flPx.y, `שמאל: ${dLeft} ס"מ`, 'left');
+        }
+
         ctx.restore();
     }
 
@@ -5736,6 +6057,7 @@
                     <div class="quick-actions-bar" style="justify-content:space-between; margin-bottom:0; margin-top:10px;">
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
                             <button type="button" class="btn-mini-action" style="background:var(--primary); color:white; border-color:var(--primary);" onclick="openJobDetailModal('${j.id}')">📐 מידות ייצור, כרטיס מתקין ותשלומים</button>
+                            <button type="button" class="btn-mini-action" style="background:#ebf4ff; color:#2c5282; border-color:#90cdf9;" onclick="openFactorySpecSheetFromJob('${j.id}')">🏭 שרטוטים ומפרט למפעל</button>
                             <button type="button" class="btn-mini-action" style="background:#f0fff4; color:#22543d; border-color:#68d391;" onclick="openJobCompletionModal('${j.id}')">🎉 סיום עבודה, אחריות והמלצה</button>
                             <button type="button" class="btn-mini-action" style="background:#fffaf0; color:#c05621; border-color:#fbd38d;" onclick="loadJobFromWorkLogForEdit('${j.id}')">✏️ טען לעריכה וחתימה מחדש</button>
                             ${j.phone ? `<a href="tel:${cleanPhone}" class="btn-mini-action">📞 חיוג</a>` : ''}
@@ -7139,9 +7461,20 @@
 
     function lockAppManually() {
         closeSideDrawer();
-        
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+            document.activeElement.blur();
+        }
         saveLiveWorkingQuoteState();
         safeSetStorage('adminSessionLocked', 'true');
+        const mainApp = document.getElementById('mainApp');
+        if (mainApp) mainApp.style.display = 'none';
+        const bottomNav = document.getElementById('bottomNav');
+        if (bottomNav) bottomNav.style.display = 'none';
+        const hbBtn = document.getElementById('hamburgerBtn');
+        if (hbBtn) hbBtn.style.display = 'none';
+        const asPill = document.getElementById('autoSaveStatusPill');
+        if (asPill) asPill.style.display = 'none';
+        window.scrollTo(0, 0);
         document.getElementById('passwordInput').value = '';
         const loginEl = document.getElementById('loginScreen');
         loginEl.style.display = 'flex';
@@ -8103,10 +8436,314 @@
         if (vatInp) vatInp.value = String(getAppVatPercent());
     }
 
-    // --- רישום Service Worker עבור PWABuilder ואפליקציית מובייל ---
+
+    // --- עזרי מערכת פרגולה צורנית (4 צלעות + פינויים) ---
+    function togglePergolaFourSides(btn) {
+        const card = btn.closest('.card');
+        if (!card) return;
+        const box = card.querySelector('.prg-4sides-box');
+        if (!box) return;
+        const isHidden = box.style.display === 'none' || !box.style.display;
+        box.style.display = isHidden ? 'block' : 'none';
+    }
+
+    function addPergolaCutoutRow(card, data = null) {
+        if (!card) return;
+        const list = card.querySelector('.prg-cutouts-list');
+        if (!list) return;
+        const edge = (data && data.edge) ? data.edge : 'back';
+        const offset = (data && data.offset !== undefined && data.offset !== '') ? data.offset : '0';
+        const width = (data && data.width !== undefined && data.width !== '') ? data.width : '40';
+        const depth = (data && data.depth !== undefined && data.depth !== '') ? data.depth : '40';
+
+        const row = document.createElement('div');
+        row.className = 'prg-cutout-row';
+        row.style.cssText = 'background:white; border:1px solid #cbd5e0; border-radius:8px; padding:8px; margin-top:8px;';
+        row.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-size:12.5px; font-weight:700; color:#c53030;">✂️ פינוי / מגרעת בפרגולה</span>
+                <button type="button" style="background:#fff5f5; color:#c53030; border:1px solid #feb2b2; border-radius:6px; padding:2px 8px; font-size:12px; font-weight:700; cursor:pointer;" onclick="this.closest('.prg-cutout-row').remove(); refreshLiveSketchIfOpen(this.closest('.card')); scheduleLiveWorkingQuoteAutoSave();">✖ הסר</button>
+            </div>
+            <div class="row" style="margin-bottom:4px;">
+                <div>
+                    <label style="font-size:11.5px;">על איזו צלע הפינוי?</label>
+                    <select class="prg-cut-edge" style="padding:7px; font-size:13px; margin-bottom:0;" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
+                        <option value="back" ${edge==='back'?'selected':''}>קורה אחורית (קיר)</option>
+                        <option value="front" ${edge==='front'?'selected':''}>חזית (קדמי)</option>
+                        <option value="right" ${edge==='right'?'selected':''}>צד ימין</option>
+                        <option value="left" ${edge==='left'?'selected':''}>צד שמאל</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size:11.5px;">מרחק מהפינה (0=בפינה)</label>
+                    <input type="number" class="prg-cut-offset" value="${offset}" min="0" style="padding:7px; font-size:13px; margin-bottom:0;" oninput="refreshLiveSketchIfOpen(this.closest('.card'))">
+                </div>
+            </div>
+            <div class="row" style="margin-bottom:0;">
+                <div>
+                    <label style="font-size:11.5px;">רוחב פינוי (ס"מ)</label>
+                    <input type="number" class="prg-cut-width" value="${width}" min="5" style="padding:7px; font-size:13px; margin-bottom:0;" oninput="refreshLiveSketchIfOpen(this.closest('.card'))">
+                </div>
+                <div>
+                    <label style="font-size:11.5px;">עומק פינוי (ס"מ)</label>
+                    <input type="number" class="prg-cut-depth" value="${depth}" min="5" style="padding:7px; font-size:13px; margin-bottom:0;" oninput="refreshLiveSketchIfOpen(this.closest('.card'))">
+                </div>
+            </div>
+        `;
+        list.appendChild(row);
+        refreshLiveSketchIfOpen(card);
+        scheduleLiveWorkingQuoteAutoSave();
+    }
+
+    function getPergolaCutoutsFromCard(card) {
+        const res = [];
+        if (!card) return res;
+        card.querySelectorAll('.prg-cutout-row').forEach(r => {
+            const edge = r.querySelector('.prg-cut-edge') ? r.querySelector('.prg-cut-edge').value : 'back';
+            const offset = parseFloat(r.querySelector('.prg-cut-offset') ? r.querySelector('.prg-cut-offset').value : '0') || 0;
+            const width = parseFloat(r.querySelector('.prg-cut-width') ? r.querySelector('.prg-cut-width').value : '0') || 0;
+            const depth = parseFloat(r.querySelector('.prg-cut-depth') ? r.querySelector('.prg-cut-depth').value : '0') || 0;
+            if (width > 0 && depth > 0) {
+                res.push({ edge, offset: Math.max(0, offset), width, depth });
+            }
+        });
+        return res;
+    }
+
+    function getPergolaGeometryFromCard(card) {
+        const baseW = parseFloat(card.querySelector('.w-input') ? card.querySelector('.w-input').value : '400') || 400;
+        const baseD = parseFloat(card.querySelector('.h-input') ? card.querySelector('.h-input').value : '300') || 300;
+        const wbRaw = card.querySelector('.prg-w-back') ? parseFloat(card.querySelector('.prg-w-back').value) : NaN;
+        const wfRaw = card.querySelector('.prg-w-front') ? parseFloat(card.querySelector('.prg-w-front').value) : NaN;
+        const drRaw = card.querySelector('.prg-d-right') ? parseFloat(card.querySelector('.prg-d-right').value) : NaN;
+        const dlRaw = card.querySelector('.prg-d-left') ? parseFloat(card.querySelector('.prg-d-left').value) : NaN;
+        const wBack = (!isNaN(wbRaw) && wbRaw > 0) ? wbRaw : baseW;
+        const wFront = (!isNaN(wfRaw) && wfRaw > 0) ? wfRaw : baseW;
+        const dRight = (!isNaN(drRaw) && drRaw > 0) ? drRaw : baseD;
+        const dLeft = (!isNaN(dlRaw) && dlRaw > 0) ? dlRaw : baseD;
+        const isCustomSides = (wBack !== wFront) || (dRight !== dLeft) || (wBack !== baseW) || (dRight !== baseD);
+        const cutouts = getPergolaCutoutsFromCard(card);
+        return { wBack, wFront, dRight, dLeft, isCustomSides, cutouts };
+    }
+
+    // --- שליחת שרטוטים ומפרט למפעל / ספק (ללא שום מחירי לקוח) ---
+    window.currentFactorySpecPayload = null;
+
+    function buildFactoryItemFromCard(card, idx) {
+        const info = getItemFullDetails(card);
+        let sketchDataUrl = '';
+        if (info.type === 'joker') {
+            const imgEl = card.querySelector('.img-display');
+            if (imgEl && imgEl.src && imgEl.src.startsWith('data:')) sketchDataUrl = imgEl.src;
+        } else {
+            try {
+                const cnv = createSketchCanvas(card, 'blueprint');
+                if (cnv) sketchDataUrl = cnv.toDataURL('image/png');
+            } catch (e) {}
+        }
+        return {
+            index: idx,
+            title: info.title,
+            specsLines: info.specsLines,
+            dimsText: info.dimsText,
+            qty: info.qty,
+            sketchDataUrl
+        };
+    }
+
+    function openFactorySpecSheetFromQuote() {
+        const cards = document.querySelectorAll('.item-card');
+        if (!cards.length) {
+            showToast('אין פריטים בהצעה הנוכחית לשליחה למפעל');
+            return;
+        }
+        const client = (document.getElementById('clientName').value || '').trim() || 'פרויקט';
+        const qNum = (document.getElementById('quoteNumber').value || '').trim() || '1';
+        const notes = (document.getElementById('generalNotes').value || '').trim();
+        const items = [];
+        let idx = 1;
+        cards.forEach(c => items.push(buildFactoryItemFromCard(c, idx++)));
+        renderFactorySpecModal({ client, qNum, notes, date: new Date().toLocaleDateString('he-IL'), items });
+    }
+
+    function openFactorySpecSheetFromJob(jobId) {
+        const jobs = getWorkLogJobs();
+        const job = jobs.find(j => j.id === jobId);
+        if (!job) return;
+        const items = [];
+        if (job.rawQuoteData && Array.isArray(job.rawQuoteData.items) && job.rawQuoteData.items.length) {
+            const tmpWrap = document.createElement('div');
+            tmpWrap.style.cssText = 'position:fixed; left:-99999px; top:-99999px; visibility:hidden; pointer-events:none;';
+            document.body.appendChild(tmpWrap);
+            try {
+                job.rawQuoteData.items.forEach((itData, i) => {
+                    const tmpCard = document.createElement('div');
+                    tmpCard.className = 'card item-card-temp';
+                    const existingCard = document.querySelector('.item-card');
+                    if (existingCard) {
+                        tmpCard.innerHTML = existingCard.innerHTML;
+                    } else {
+                        const prevCount = itemCount;
+                        const created = addItem(true);
+                        tmpCard.innerHTML = created.innerHTML;
+                        created.remove();
+                        itemCount = prevCount;
+                    }
+                    tmpWrap.appendChild(tmpCard);
+                    applyCardData(tmpCard, itData);
+                    const built = buildFactoryItemFromCard(tmpCard, i + 1);
+                    if (job.items && job.items[i] && job.items[i].finalDims) {
+                        built.dimsText = job.items[i].finalDims + ' (מידות ייצור סופיות)';
+                    }
+                    if (job.items && job.items[i] && job.items[i].prodNote) {
+                        built.specsLines.push('הערת ייצור: ' + job.items[i].prodNote);
+                    }
+                    items.push(built);
+                });
+            } finally {
+                tmpWrap.remove();
+            }
+        } else if (Array.isArray(job.items)) {
+            job.items.forEach((it, i) => {
+                items.push({
+                    index: i + 1,
+                    title: it.title || 'פריט',
+                    specsLines: it.specs ? it.specs.split(' | ') : [],
+                    dimsText: it.finalDims || it.quoteDims || '-',
+                    qty: it.qty || 1,
+                    sketchDataUrl: ''
+                });
+            });
+        }
+        renderFactorySpecModal({
+            client: job.client || 'פרויקט',
+            qNum: job.qNum || '',
+            notes: [job.notes, job.fieldNotes].filter(Boolean).join(' | '),
+            date: new Date().toLocaleDateString('he-IL'),
+            items
+        });
+    }
+
+    function renderFactorySpecModal(payload) {
+        window.currentFactorySpecPayload = payload;
+        const titleEl = document.getElementById('factorySpecModalTitle');
+        if (titleEl) titleEl.innerText = `🏭 שרטוטים ומפרט למפעל - ${payload.client} (#${payload.qNum})`;
+        const body = document.getElementById('factorySpecPreviewBody');
+        if (!body) return;
+        body.innerHTML = payload.items.map(it => `
+            <div style="background:white; border:1px solid #cbd5e0; border-radius:10px; padding:12px; margin-bottom:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #edf2f7; padding-bottom:6px; margin-bottom:8px;">
+                    <strong style="color:#0d47a1; font-size:15px;">${it.index}. ${it.title}</strong>
+                    <span style="background:#edf2f7; padding:3px 10px; border-radius:20px; font-size:12.5px; font-weight:700;">כמות: ${it.qty} יח'</span>
+                </div>
+                <div style="font-size:13px; color:#2d3748; margin-bottom:6px;"><strong>מידות:</strong> ${it.dimsText}</div>
+                <ul style="margin:0 0 8px 0; padding-right:18px; font-size:13px; color:#4a5568; line-height:1.5;">
+                    ${it.specsLines.map(l => `<li>${l}</li>`).join('')}
+                </ul>
+                ${it.sketchDataUrl ? `<div style="text-align:center; margin-top:8px;"><img src="${it.sketchDataUrl}" style="max-width:100%; border:1px solid #cbd5e0; border-radius:8px; background:white;"></div>` : ''}
+            </div>
+        `).join('');
+        const modal = document.getElementById('factorySpecModal');
+        if (modal) modal.style.display = 'flex';
+    }
+
+    function sendCurrentFactorySpecWhatsapp() {
+        const p = window.currentFactorySpecPayload;
+        if (!p) return;
+        let txt = `*בקשת תמחור / הזמנת ייצור למפעל - יהונתן אלומיניום*
+`;
+        txt += `פרויקט / לקוח: ${p.client} | מס' הזמנה: ${p.qNum} | תאריך: ${p.date}
+`;
+        txt += `────────────────────
+
+`;
+        p.items.forEach(it => {
+            txt += `🔹 *${it.index}. ${it.title}* (כמות: ${it.qty} יח')
+`;
+            txt += `   • מידות: ${it.dimsText}
+`;
+            it.specsLines.forEach(l => { txt += `   • ${l}
+`; });
+            txt += `
+`;
+        });
+        if (p.notes) txt += `📝 הערות כלליות: ${p.notes}
+
+`;
+        txt += `אשמח להצעת מחיר / אישור ייצור. תודה, יהונתן ג'ורג'י (052-3068104)`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
+    }
+
+    function printCurrentFactorySpecSheet() {
+        const p = window.currentFactorySpecPayload;
+        if (!p) return;
+        const win = window.open('', '_blank');
+        if (!win) {
+            showToast('נא לאפשר פתיחת חלון להדפסה/PDF');
+            return;
+        }
+        const itemsHtml = p.items.map(it => `
+            <div class="f-item">
+                <div class="f-item-hdr">
+                    <span>${it.index}. ${it.title}</span>
+                    <span>כמות: ${it.qty} יח' | מידות: ${it.dimsText}</span>
+                </div>
+                <ul>${it.specsLines.map(l => `<li>${l}</li>`).join('')}</ul>
+                ${it.sketchDataUrl ? `<div class="f-sketch"><img src="${it.sketchDataUrl}"></div>` : ''}
+            </div>
+        `).join('');
+        win.document.write(`<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><title>מפרט ושרטוטים למפעל - ${p.client}</title>
+        <style>
+            body { font-family: Arial, sans-serif; margin: 20px; color: #1a202c; direction: rtl; }
+            .hdr { display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #0d47a1; padding-bottom:10px; margin-bottom:18px; }
+            .hdr h1 { margin:0; color:#0d47a1; font-size:22px; }
+            .f-item { border:1px solid #cbd5e0; border-radius:10px; padding:12px; margin-bottom:16px; page-break-inside:avoid; }
+            .f-item-hdr { display:flex; justify-content:space-between; font-weight:700; font-size:15px; background:#ebf8ff; padding:8px 10px; border-radius:6px; margin-bottom:8px; color:#0d47a1; }
+            ul { margin:0 0 10px 0; padding-right:20px; font-size:13.5px; line-height:1.5; }
+            .f-sketch { text-align:center; margin-top:8px; }
+            .f-sketch img { max-width:100%; max-height:420px; border:1px solid #cbd5e0; border-radius:6px; }
+            @media print { .no-print { display:none; } }
+        </style></head><body>
+        <div class="hdr">
+            <div><h1>יהונתן אלומיניום - מפרט ושרטוטים למפעל / ספק</h1><div>טלפון: 052-3068104 | מסמך טכני ללא מחירי לקוח</div></div>
+            <div style="text-align:left;"><strong>פרויקט:</strong> ${p.client}<br><strong>מס':</strong> ${p.qNum}<br><strong>תאריך:</strong> ${p.date}</div>
+        </div>
+        ${p.notes ? `<div style="background:#fffaf0; border:1px solid #fbd38d; padding:8px 12px; border-radius:6px; margin-bottom:14px;"><strong>הערות:</strong> ${p.notes}</div>` : ''}
+        ${itemsHtml}
+        <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 350); };<\/script>
+        </body></html>`);
+        win.document.close();
+    }
+
+    // --- רישום Service Worker עם עדכון אוטומטי ללא צורך בניקוי מטמון ---
     if ('serviceWorker' in navigator) {
+        let swReloadedOnce = false;
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js').catch(() => {});
+            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+                if (reg.waiting) {
+                    reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+                }
+                reg.addEventListener('updatefound', () => {
+                    const newWorker = reg.installing;
+                    if (!newWorker) return;
+                    newWorker.addEventListener('statechange', () => {
+                        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                            newWorker.postMessage({ type: 'SKIP_WAITING' });
+                        }
+                    });
+                });
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden) {
+                        reg.update().catch(() => {});
+                    }
+                });
+            }).catch(() => {});
+        });
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (swReloadedOnce) return;
+            swReloadedOnce = true;
+            try { saveLiveWorkingQuoteState(); } catch (e) {}
+            window.location.reload();
         });
     }
 </script>
