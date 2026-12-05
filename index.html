@@ -1041,13 +1041,13 @@
     <option value="כניסה לבית / חצר"></option>
 </datalist>
 <datalist id="alumColorsList">
-    <option value="שחור מט (RAL 9005)"></option>
+    <option value="שחור מט"></option>
     <option value="שחור גרפיט / איירון"></option>
-    <option value="לבן קלאסי (RAL 9016)"></option>
-    <option value="לבן שמנת (RAL 1013)"></option>
-    <option value="אפור פחם / אנתרציט (RAL 7016)"></option>
-    <option value="אפור גרפיט (RAL 7024)"></option>
-    <option value="אפור בהיר / כסוף (RAL 9006)"></option>
+    <option value="לבן קלאסי"></option>
+    <option value="לבן שמנת"></option>
+    <option value="אפור פחם / אנתרציט"></option>
+    <option value="אפור גרפיט"></option>
+    <option value="אפור בהיר / כסוף"></option>
     <option value="ברונזה / חום כהה"></option>
     <option value="דמוי עץ אלון"></option>
     <option value="דמוי עץ אגוז"></option>
@@ -1108,7 +1108,7 @@
         </button>
     </div>
     <div class="drawer-footer">
-        <button type="button" class="btn-login" style="background:#edf2f7; color:#2d3748; margin:0; font-size:13.5px; padding:10px;" onclick="lockAppManually()">🔒 נעל אפליקציה (דרוש קוד)</button>
+        <button type="button" class="btn-login" style="background:#edf2f7; color:#2d3748; margin:0; font-size:13.5px; padding:10px;" onclick="lockAppManually()">🔒 נעל אפליקציה</button>
     </div>
 </aside>
 
@@ -1153,7 +1153,7 @@
     </div>
     <div id="followupAlertBanner">
         <div>
-            <div style="font-weight:800; color:#9c4221; font-size:14.5px;">🔔 תזכורת מעקב (Follow-up) להצעות פתוחות</div>
+            <div style="font-weight:800; color:#9c4221; font-size:14.5px;">🔔 תזכורת מעקב להצעות פתוחות</div>
             <div id="followupAlertText" style="font-size:13px; color:#2d3748; margin-top:2px;">יש הצעות מחיר שנשלחו ללקוחות וממתינות לחתימה.</div>
         </div>
         <button type="button" class="btn-mini-action" style="background:#dd6b20; color:white; border-color:#dd6b20;" onclick="openArchiveModal('followup')">צפה ושלח תזכורת בוואטסאפ ⬅</button>
@@ -1166,7 +1166,7 @@
                 <input type="text" id="clientName" placeholder="הזן שם לקוח" oninput="calculateAll(false)">
             </div>
             <div style="flex:1">
-                <label>טלפון לקוח (לוואטסאפ):</label>
+                <label>טלפון לקוח:</label>
                 <input type="tel" id="clientPhone" placeholder="050-0000000" dir="ltr" style="text-align:right">
             </div>
         </div>
@@ -1177,9 +1177,9 @@
                 <label data-i18n="lbl_quote_lang">🌐 שפת ההצעה ללקוח:</label>
                 <select id="quoteOutputLangSelect" onchange="onQuoteOutputLangChange(this.value)">
                     <option value="he">🇮🇱 עברית</option>
-                    <option value="en">🇺🇸 English (אנגלית)</option>
-                    <option value="ar">🇸🇦 العربية (ערבית)</option>
-                    <option value="ru">🇷🇺 Русский (רוסית)</option>
+                    <option value="en">🇺🇸 English</option>
+                    <option value="ar">🇸🇦 العربية</option>
+                    <option value="ru">🇷🇺 Русский</option>
                 </select>
             </div>
         </div>
@@ -1196,11 +1196,11 @@
         <div class="card-title" style="margin-bottom:12px;">🛠️ תוספות, התקנה והנחה</div>
         <div class="row">
             <div>
-                <label>הובלה, התקנה ופירוק (₪):</label>
+                <label>הובלה, התקנה ופירוק ₪:</label>
                 <input type="number" id="installationCost" placeholder="0" oninput="calculateAll(false)">
             </div>
             <div>
-                <label>הנחה מיוחדת (%):</label>
+                <label>הנחה מיוחדת %:</label>
                 <div style="position:relative;">
                     <input type="number" id="discountPercent" placeholder="0%" min="0" max="100" step="0.5" oninput="calculateAll(false)" style="margin-bottom:4px;">
                     <input type="hidden" id="discountCost" value="0">
@@ -1208,7 +1208,7 @@
                 </div>
             </div>
         </div>
-        <label>הערות כלליות להצעה (יופיעו ב-PDF ובוואטסאפ):</label>
+        <label>הערות כלליות להצעה:</label>
         <input type="text" id="generalNotes" placeholder="הזן הערות כלליות להצעה">
     </div>
     
@@ -1219,16 +1219,16 @@
             <div class="price-line"><span>תוספות והתקנה:</span><span id="installSubtotal">0 ₪</span></div>
             <div class="price-line" id="discountLine" style="display:none; color:var(--success);"><span id="discountLabelText">הנחה:</span><span id="discountSubtotal">-0 ₪</span></div>
             <div class="price-line" style="border-top:1px solid #eee; padding-top:10px; font-weight:600;"><span>סה"כ לפני מע"מ:</span><span id="totalSub">0 ₪</span></div>
-            <div class="price-line"><span>מע"מ (18%):</span><span id="totalVat">0 ₪</span></div>
+            <div class="price-line"><span>מע"מ 18%:</span><span id="totalVat">0 ₪</span></div>
             <div class="total-line"><span>סה"כ לתשלום:</span><span id="totalFinal">0 ₪</span></div>
             
             <div id="quoteSignedIndicator" style="display:none; margin-top:12px; background:#f0fff4; border:1px solid #9ae6b4; color:#22543d; padding:10px; border-radius:10px; font-size:13.5px; font-weight:700; text-align:center;"></div>
             <button type="button" class="btn-action" style="margin-top:16px; width:100%; background:var(--whatsapp); color:white;" onclick="openPreview()">💬 שלח הצעה מפורטת בוואטסאפ</button>
             <div class="row" style="margin-top:10px;">
-                <button type="button" class="btn-action" style="background:var(--primary); color:white; flex:1;" onclick="openSignatureHubModal()">✍️ חתימת לקוח (מרחוק / במקום)</button>
+                <button type="button" class="btn-action" style="background:var(--primary); color:white; flex:1;" onclick="openSignatureHubModal()">✍️ חתימת לקוח</button>
                 <button type="button" class="btn-action" style="background:var(--success); color:white; flex:1;" onclick="convertCurrentQuoteToWorkLog()">✅ הצעה נסגרה - העבר ליומן עבודה</button>
             </div>
-            <button type="button" class="btn-action" style="margin-top:10px; width:100%; background:#2c5282; color:white;" onclick="openFactorySpecSheetFromQuote()">🏭 שלח שרטוטים ומפרט למפעל / ספק (ללא מחירים)</button>
+            <button type="button" class="btn-action" style="margin-top:10px; width:100%; background:#2c5282; color:white;" onclick="openFactorySpecSheetFromQuote()">🏭 שלח שרטוטים ומפרט למפעל</button>
         </div>
     </div>
 
@@ -1281,11 +1281,11 @@
                 <div><label>טלפון:</label><input type="tel" id="mjPhone" placeholder="050-0000000" dir="ltr" style="text-align:right"></div>
             </div>
             <div class="row">
-                <div><label>כתובת התקנה (לניווט Waze):</label><input type="text" id="mjAddress" placeholder="עיר, רחוב ומספר בית"></div>
+                <div><label>כתובת התקנה:</label><input type="text" id="mjAddress" placeholder="עיר, רחוב ומספר בית"></div>
                 <div><label>תאריך יעד להתקנה:</label><input type="date" id="mjTargetDate"></div>
             </div>
             <div class="row">
-                <div><label>סכום עסקה כולל מע"מ (₪):</label><input type="number" id="mjTotal" placeholder="0"></div>
+                <div><label>סכום עסקה כולל מע"מ ₪:</label><input type="number" id="mjTotal" placeholder="0"></div>
                 <div><label>תיאור העבודה / מפרט קצר:</label><input type="text" id="mjSummary" placeholder="פירוט העבודה"></div>
             </div>
             <div class="row" style="margin-top:4px;">
@@ -1299,11 +1299,11 @@
             <div style="flex:1.2;">
                 <select id="wlStatusFilter" onchange="renderWorkLogList()" style="margin-bottom:0;">
                     <option value="all">כל הסטטוסים</option>
-                    <option value="active_only">עבודות פעילות בלבד (ללא הושלם)</option>
+                    <option value="active_only">עבודות פעילות בלבד</option>
                     <option value="measure">ממתין למידות סופיות</option>
-                    <option value="prod">בייצור (הוזמן חומר/זכוכית)</option>
+                    <option value="prod">בייצור</option>
                     <option value="ready">מוכן להתקנה</option>
-                    <option value="installed">הותקן (ממתין לגמר חשבון)</option>
+                    <option value="installed">הותקן</option>
                     <option value="done">הושלם ושולם</option>
                 </select>
             </div>
@@ -1335,7 +1335,7 @@
                 <div class="fin-kpi-val" id="supInProgressCount" style="color:var(--primary);">0</div>
             </div>
             <div class="fin-kpi-card" style="background:#f0fff4; border-color:#9ae6b4;">
-                <div class="fin-kpi-title">כל החומר במחסן (מוכן להתקנה)</div>
+                <div class="fin-kpi-title">כל החומר במחסן</div>
                 <div class="fin-kpi-val" id="supReadyCount" style="color:#22543d;">0</div>
             </div>
         </div>
@@ -1356,8 +1356,8 @@
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
             <h2>💰 יומן הוצאות והכנסות</h2>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="btn-mini-action" style="background:#f0fff4; color:#22543d; border-color:#9ae6b4;" onclick="exportFinanceCSV()">📊 ייצוא לאקסל (CSV)</button>
-                <button type="button" class="btn-mini-action" onclick="printFinanceReport()">🖨️ הדפס דוח כספי (PDF)</button>
+                <button type="button" class="btn-mini-action" style="background:#f0fff4; color:#22543d; border-color:#9ae6b4;" onclick="exportFinanceCSV()">📊 ייצוא לאקסל</button>
+                <button type="button" class="btn-mini-action" onclick="printFinanceReport()">🖨️ הדפס דוח כספי</button>
                 <button type="button" class="btn-mini-action" style="background:#e2e8f0;" onclick="switchAppTab('home')">🏠 מסך ראשי</button>
             </div>
         </div>
@@ -1394,18 +1394,18 @@
                 <div class="fin-kpi-val" id="finTotalExpense" style="color:#c53030;">0 ₪</div>
             </div>
             <div class="fin-kpi-card" style="background:#ebf8ff; border-color:#90caf9;">
-                <div class="fin-kpi-title">רווח נקי (הכנסות פחות הוצאות)</div>
+                <div class="fin-kpi-title">רווח נקי</div>
                 <div class="fin-kpi-val" id="finNetProfit" style="color:var(--primary);">0 ₪</div>
             </div>
             <div class="fin-kpi-card">
-                <div class="fin-kpi-title">מע"מ משוער לתשלום (18%)</div>
+                <div class="fin-kpi-title">מע"מ משוער לתשלום 18%</div>
                 <div class="fin-kpi-val" id="finVatBalance" style="color:#4a5568;">0 ₪</div>
             </div>
         </div>
 
         <!-- טופס הוספת הוצאה / הכנסה -->
         <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:14px;">
-            <div style="font-weight:700; color:var(--primary); margin-bottom:8px; font-size:14.5px;">➕ רישום תנועה חדשה (הוצאה או הכנסה)</div>
+            <div style="font-weight:700; color:var(--primary); margin-bottom:8px; font-size:14.5px;">➕ רישום תנועה חדשה</div>
             <div class="row">
                 <div style="flex:0.9;">
                     <label>סוג תנועה:</label>
@@ -1438,7 +1438,7 @@
             </div>
             <div class="row">
                 <div style="flex:0.9;">
-                    <label>סכום כולל מע"מ (₪):</label>
+                    <label>סכום כולל מע"מ ₪:</label>
                     <input type="number" id="finEntryAmount" placeholder="0" style="margin-bottom:8px;">
                 </div>
                 <div style="flex:1;">
@@ -1468,7 +1468,7 @@
 
         <!-- לשוניות תצוגה: תנועות מול רווחיות פרויקטים -->
         <div class="tab-pills">
-            <button type="button" class="tab-pill active" id="finTabTransBtn" onclick="switchFinanceTab('transactions')">📋 רשימת תנועות (הכנסות והוצאות)</button>
+            <button type="button" class="tab-pill active" id="finTabTransBtn" onclick="switchFinanceTab('transactions')">📋 רשימת תנועות</button>
             <button type="button" class="tab-pill" id="finTabProjBtn" onclick="switchFinanceTab('projects')">🏗️ רווחיות לפי פרויקט ביומן העבודה</button>
         </div>
 
@@ -1496,7 +1496,7 @@
                 <label>סינון תקופה:</label>
                 <select id="execReportScope" onchange="renderMonthlyExecutiveReport()" style="margin-bottom:0;">
                     <option value="month">החודש הנבחר בלבד</option>
-                    <option value="all">מצטבר (כל הזמנים)</option>
+                    <option value="all">מצטבר</option>
                 </select>
             </div>
         </div>
@@ -1513,7 +1513,7 @@
 
         <!-- 1. ערכות נושא ותצוגה -->
         <div style="background:var(--input-bg); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:14px;">
-            <div style="font-weight:800; color:var(--primary); margin-bottom:10px; font-size:15px;">🎨 תצוגה וערכות נושא (Themes)</div>
+            <div style="font-weight:800; color:var(--primary); margin-bottom:10px; font-size:15px;">🎨 תצוגה וערכות נושא</div>
             <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap:8px; margin-bottom:10px;">
                 <button type="button" class="theme-card-btn" data-theme-id="royal_blue" onclick="applyAppTheme('royal_blue')">
                     <span style="width:36px; height:20px; border-radius:6px; background:linear-gradient(135deg,#0d47a1,#1976d2); display:block;"></span>
@@ -1525,7 +1525,7 @@
                 </button>
                 <button type="button" class="theme-card-btn" data-theme-id="dark_mode" onclick="applyAppTheme('dark_mode')">
                     <span style="width:36px; height:20px; border-radius:6px; background:linear-gradient(135deg,#0f172a,#38bdf8); display:block;"></span>
-                    <span>מצב כהה (Dark)</span>
+                    <span>מצב כהה</span>
                 </button>
                 <button type="button" class="theme-card-btn" data-theme-id="graphite" onclick="applyAppTheme('graphite')">
                     <span style="width:36px; height:20px; border-radius:6px; background:linear-gradient(135deg,#1e293b,#64748b); display:block;"></span>
@@ -1540,24 +1540,24 @@
 
         <!-- 2. הגדרות שפה (ממשק האפליקציה + הצעות מחיר) -->
         <div style="background:var(--input-bg); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:14px;">
-            <div style="font-weight:800; color:var(--primary); margin-bottom:10px; font-size:15px;">🌐 שפת האפליקציה ושפת הצעות המחיר (4 שפות)</div>
+            <div style="font-weight:800; color:var(--primary); margin-bottom:10px; font-size:15px;">🌐 שפת האפליקציה ושפת הצעות המחיר</div>
             <div class="row">
                 <div>
-                    <label style="font-size:13px;">שפת ממשק האפליקציה (תפריטים וכפתורים):</label>
+                    <label style="font-size:13px;">שפת ממשק האפליקציה:</label>
                     <select id="settingsAppUiLang" onchange="setAppUiLanguage(this.value)" style="margin-bottom:0;">
-                        <option value="he">🇮🇱 עברית (ברירת מחדל)</option>
-                        <option value="en">🇺🇸 English (אנגלית)</option>
-                        <option value="ar">🇸🇦 العربية (ערבית)</option>
-                        <option value="ru">🇷🇺 Русский (רוסית)</option>
+                        <option value="he">🇮🇱 עברית</option>
+                        <option value="en">🇺🇸 English</option>
+                        <option value="ar">🇸🇦 العربية</option>
+                        <option value="ru">🇷🇺 Русский</option>
                     </select>
                 </div>
                 <div>
-                    <label style="font-size:13px;">שפת ברירת מחדל להצעות מחיר (PDF ווואטסאפ):</label>
+                    <label style="font-size:13px;">שפת ברירת מחדל להצעות מחיר:</label>
                     <select id="settingsQuoteDocLang" onchange="onQuoteOutputLangChange(this.value)" style="margin-bottom:0;">
                         <option value="he">🇮🇱 עברית</option>
-                        <option value="en">🇺🇸 English (אנגלית)</option>
-                        <option value="ar">🇸🇦 العربية (ערבית)</option>
-                        <option value="ru">🇷🇺 Русский (רוסית)</option>
+                        <option value="en">🇺🇸 English</option>
+                        <option value="ar">🇸🇦 العربية</option>
+                        <option value="ru">🇷🇺 Русский</option>
                     </select>
                 </div>
             </div>
@@ -1570,28 +1570,28 @@
                 <div>
                     <label style="font-size:13px;">זמן נעילה אוטומטי בסגירת האפליקציה:</label>
                     <select id="settingsLockTimeoutSec" onchange="saveLockTimeoutSetting(this.value)">
-                        <option value="60">אחרי דקה אחת (60 שניות - מומלץ)</option>
+                        <option value="60">אחרי דקה אחת</option>
                         <option value="180">אחרי 3 דקות</option>
                         <option value="300">אחרי 5 דקות</option>
                         <option value="900">אחרי 15 דקות</option>
                     </select>
                 </div>
                 <div>
-                    <label style="font-size:13px;">קוד כניסה למערכת (PIN):</label>
+                    <label style="font-size:13px;">קוד כניסה למערכת:</label>
                     <input type="text" id="settingsPinCodeInput" placeholder="1234" dir="ltr" style="text-align:center; font-weight:700;" onchange="saveCustomPinCode(this.value)">
                 </div>
             </div>
             <div class="row">
                 <div>
-                    <label style="font-size:13px;">אחוז מע"מ לחישוב (%):</label>
+                    <label style="font-size:13px;">אחוז מע"מ לחישוב:</label>
                     <input type="number" id="settingsVatPercent" value="18" min="0" max="50" step="0.5" onchange="saveCustomVatPercent(this.value)" style="margin-bottom:0;">
                 </div>
                 <div>
-                    <label style="font-size:13px;">תזכורת פולואפ להצעות פתוחות (ימים):</label>
+                    <label style="font-size:13px;">תזכורת פולואפ להצעות פתוחות בימים:</label>
                     <select id="followupDaysSetting" onchange="saveFollowupDaysSetting(this.value)" style="margin-bottom:0;">
-                        <option value="0">מיד (כל הצעה בארכיון)</option>
+                        <option value="0">מיד</option>
                         <option value="1">אחרי יום אחד</option>
-                        <option value="2">אחרי יומיים (מומלץ)</option>
+                        <option value="2">אחרי יומיים</option>
                         <option value="3">אחרי 3 ימים</option>
                         <option value="5">אחרי 5 ימים</option>
                     </select>
@@ -1623,7 +1623,7 @@
 
 <div class="bottom-actions" id="bottomNav" style="display:none">
     <button type="button" class="btn-action btn-calc" onclick="calculateAll(true)">חשב סה"כ</button>
-    <button type="button" class="btn-action btn-pdf" onclick="printInvoice()">📄 הצעת מחיר (PDF)</button>
+    <button type="button" class="btn-action btn-pdf" onclick="printInvoice()">📄 הצעת מחיר</button>
     <button type="button" class="btn-action btn-sketches-pdf" onclick="printAllSketches()">📐 דף שרטוטים</button>
 </div>
 
@@ -1672,7 +1672,7 @@
 <div class="modal-overlay" id="factorySpecModal">
     <div class="modal-content wide-modal">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
-            <h3 id="factorySpecModalTitle" style="margin:0; color:#2c5282;">🏭 מפרט ושרטוטים למפעל / ספק (ללא מחירים)</h3>
+            <h3 id="factorySpecModalTitle" style="margin:0; color:#2c5282;">🏭 מפרט ושרטוטים למפעל</h3>
             <button type="button" class="btn-mini-action" style="background:#e2e8f0;" onclick="closeModal('factorySpecModal')">סגור ✖</button>
         </div>
         <div style="background:#ebf8ff; border:1px solid #90cdf9; border-radius:10px; padding:10px 12px; font-size:13px; color:#1a365d; margin-bottom:12px;">
@@ -1717,7 +1717,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
             <h3 style="margin:0; color:var(--primary)" id="wjdTitle">ניהול כרטיס עבודה</h3>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="btn-mini-action" style="background:#2d3748; color:white;" onclick="printInstallerWorkCard(false)">🖨️ כרטיס ייצור/מתקין (ללא מחירים)</button>
+                <button type="button" class="btn-mini-action" style="background:#2d3748; color:white;" onclick="printInstallerWorkCard(false)">🖨️ כרטיס ייצור ומתקין</button>
                 <button type="button" class="btn-mini-action" onclick="printInstallerWorkCard(true)">🖨️ כרטיס עבודה מלא</button>
                 <button type="button" class="btn-mini-action" style="background:#e2e8f0;" onclick="closeModal('workJobDetailModal')">חזרה ליומן ✖</button>
             </div>
@@ -1750,7 +1750,7 @@
             <div style="font-weight:700; color:var(--primary); margin-bottom:8px; font-size:15px;">✍️ אפשרות 2: החתמת הלקוח כעת על המכשיר</div>
             <div class="row">
                 <div><label>שם המאשר/ת:</label><input type="text" id="localSignerName" placeholder="שם הלקוח"></div>
-                <div><label>ת.ז. / ח.פ. (אופציונלי):</label><input type="text" id="localSignerId" placeholder="מספר זיהוי"></div>
+                <div><label>ת.ז. / ח.פ.:</label><input type="text" id="localSignerId" placeholder="מספר זיהוי"></div>
             </div>
             <label>חתימה באצבע או בעכבר:</label>
             <canvas id="localSignPad" class="sign-pad-canvas" width="600" height="220"></canvas>
@@ -1772,7 +1772,7 @@
             <p style="margin:0 0 12px 0; font-size:13.5px; color:var(--text-muted);">קראתי את פירוט הצעת המחיר והמפרט הטכני ואני מאשר/ת את ההזמנה:</p>
             <div class="row">
                 <div><label>שם מלא של החותם/ת:</label><input type="text" id="remoteSignerName" placeholder="שם מלא"></div>
-                <div><label>ת.ז. / ח.פ. (אופציונלי):</label><input type="text" id="remoteSignerId" placeholder="מספר זיהוי"></div>
+                <div><label>ת.ז. / ח.פ.:</label><input type="text" id="remoteSignerId" placeholder="מספר זיהוי"></div>
             </div>
             <label>חתום כאן באצבע או בעכבר:</label>
             <canvas id="remoteSignPad" class="sign-pad-canvas" width="600" height="220"></canvas>
@@ -1827,34 +1827,83 @@
         if (el) el.style.display = 'none';
     }
 
-    // --- רשימת פרופילים ---
-    const defaultProfilesList = [
-        "קליל 7000 קלאסי", "קליל 9000", "קליל 9200", "קליל FINE 9400 (סלים)",
-        "קליל 1700 בלגי", "קליל 7300 בלגי הזזה", "קליל 4300 בלגי ציר",
-        "קליל 7600 באוהאוס", "קליל 5600 באוהאוס", "קליל 5500 באוהאוס", "קליל 1600 באוהאוס",
-        "קליל 2200 אופיס", "קליל 4500 קלאסי", "קליל 4350 בייסיק", "קליל 4400", "קליל 2000 בייסיק", "קליל תרמי 5800",
-        "כיס בודד (2 נתיבים)", "כיס בודד (3 נתיבים)", "כיס כפול (2 נתיבים)", "כיס כפול (3 נתיבים)",
-        "דלת 2000 פנל", "דלת שירות (חצי זכוכית / חצי תריס)", "דלת לובי זכוכית", "דלת אינטרקום",
-        "שלב 8 (רגיל)", "שלב אור (מיני)", "שלב אור משוך", "שלב מוקצף",
-        "רשת שקופה (פיברגלס)", "רשת פליסה (הרמוניקה)", "רשת נגד בעלי חיים", "רשת גלילה (אנכית)", "רשת הזזה", "רשת קבועה",
-        "פרופיל הייטק 120/40", "פרופיל הייטק 150/50", "פרופיל דאבל T", "פרופיל 100/100", "רפפות Z", "רפפות אליפטיות", "פרגולה דמוי עץ",
-        "גדר שלבים אופקיים", "גדר הייטק צף", "גדר פרופילים עומדים (אנכי)", "גדר רפפה אטומה", "שער כניסה (פשפש) אלומיניום", "שער חניה אלומיניום",
-        "מקלחון צירים יוקרתי (8 מ״מ)", "מקלחון הזזה", "אמבטיון"
-    ];
+    // --- רשימת פרופילים מסודרת לפי סוג מוצר ---
+    const PROFILES_BY_TYPE = {
+        sliding: [
+            "קליל 7000 קלאסי", "קליל 9000", "קליל 9200", "קליל FINE 9400",
+            "קליל 1700 בלגי", "קליל 7300 בלגי הזזה", "קליל 7600 באוהאוס",
+            "קליל 1600 באוהאוס", "קליל 2200 אופיס"
+        ],
+        pocket: [
+            "כיס בודד 2 נתיבים", "כיס בודד 3 נתיבים", "כיס כפול 2 נתיבים", "כיס כפול 3 נתיבים",
+            "קליל 7000 קלאסי", "קליל 9000", "קליל 1700 בלגי"
+        ],
+        casement: [
+            "קליל 4500 קלאסי", "קליל 4300 בלגי", "קליל 4350 בייסיק", "קליל 4400",
+            "קליל 5500 באוהאוס", "קליל 5600 באוהאוס", "קליל תרמי 5800"
+        ],
+        kip: [
+            "קליל 4500 קלאסי", "קליל 4300 בלגי", "קליל 4350 בייסיק", "קליל 4400",
+            "קליל 5500 באוהאוס", "קליל 5600 באוהאוס", "קליל תרמי 5800"
+        ],
+        dreikip: [
+            "קליל 4500 קלאסי", "קליל 4300 בלגי", "קליל 4350 בייסיק", "קליל 4400",
+            "קליל 5500 באוהאוס", "קליל 5600 באוהאוס", "קליל תרמי 5800"
+        ],
+        fixed: [
+            "קליל 4500 קלאסי", "קליל 4300 בלגי", "קליל 2000 בייסיק", "קליל 2200 אופיס",
+            "קליל 5500 באוהאוס", "קליל 5600 באוהאוס", "קליל 9000", "קליל FINE 9400"
+        ],
+        showcase: [
+            "קליל 4500 קלאסי", "קליל 4300 בלגי", "קליל 2000 בייסיק", "קליל 2200 אופיס",
+            "קליל 5500 באוהאוס", "קליל 5600 באוהאוס", "קליל 9000", "קליל FINE 9400"
+        ],
+        door: [
+            "דלת 2000 פנל", "קליל 2000 בייסיק", "קליל 4300 בלגי", "קליל 4500 קלאסי",
+            "קליל 5500 באוהאוס", "דלת שירות", "דלת לובי זכוכית", "דלת אינטרקום"
+        ],
+        pergola: [
+            "פרופיל הייטק 120/40", "פרופיל הייטק 150/50", "פרופיל דאבל T",
+            "פרופיל 100/100", "רפפות Z", "רפפות אליפטיות", "פרגולה דמוי עץ"
+        ],
+        fence: [
+            "גדר שלבים אופקיים", "גדר הייטק צף", "גדר פרופילים עומדים",
+            "גדר רפפה אטומה", "שער כניסה אלומיניום", "שער חניה אלומיניום"
+        ],
+        shutter: [
+            "שלב 8", "שלב אור", "שלב אור משוך", "שלב מוקצף"
+        ],
+        screen_roll: [
+            "רשת הזזה", "רשת קבועה", "רשת גלילה", "רשת שקופה",
+            "קליל 7000 קלאסי", "קליל 9000", "קליל 9200", "קליל FINE 9400",
+            "קליל 1700 בלגי", "קליל 4300 בלגי", "קליל 4500 קלאסי", "קליל 2200 אופיס", "קליל 5500 באוהאוס"
+        ],
+        shower: [
+            "מקלחון חזיתי", "מקלחון פינתי", "מקלחון הזזה", "אמבטיון"
+        ]
+    };
 
-    function getAllProfiles() {
+    const defaultProfilesList = [...new Set(Object.values(PROFILES_BY_TYPE).flat())];
+
+    function getAllProfiles(itemType) {
         let custom = [];
         try {
             custom = JSON.parse(safeGetStorage('customAlumProfiles', '[]') || '[]');
         } catch (e) { custom = []; }
-        return [...new Set([...defaultProfilesList, ...custom])];
+        const base = (itemType && PROFILES_BY_TYPE[itemType]) ? PROFILES_BY_TYPE[itemType] : defaultProfilesList;
+        return [...new Set([...base, ...custom])];
     }
 
-    function populateProfileSelect(selectEl, selectedVal) {
+    function populateProfileSelect(selectEl, selectedVal, explicitType) {
         if (!selectEl) return;
-        const current = selectedVal || selectEl.value;
+        const card = selectEl.closest('.card');
+        const typeSel = card ? card.querySelector('.item-type') : null;
+        const itemType = explicitType || (typeSel ? typeSel.value : '');
+        const current = (selectedVal !== undefined && selectedVal !== null && selectedVal !== '') ? selectedVal : selectEl.value;
+        const list = getAllProfiles(itemType);
+        const finalList = (current && !list.includes(current) && selectedVal) ? [current, ...list] : list;
         selectEl.innerHTML = "";
-        getAllProfiles().forEach(p => {
+        finalList.forEach(p => {
             const opt = document.createElement('option');
             opt.value = p;
             opt.innerText = p;
@@ -1904,18 +1953,18 @@
             "טריפלקס 3+3", "טריפלקס 3+4", "טריפלקס 3+5", "טריפלקס 3+6",
             "טריפלקס 4+4", "טריפלקס 4+5", "טריפלקס 4+6",
             "טריפלקס 5+5", "טריפלקס 6+6", "טריפלקס 8+8",
-            "טריפלקס אקוסטי (PVB מושתק)",
+            "טריפלקס אקוסטי",
             "בידודית 4-6-4", "בידודית 4-9-4", "בידודית 4-12-4", "בידודית 4-16-4",
             "בידודית 5-9-5", "בידודית 6-9-6", "בידודית 6-12-6",
-            "בידודית טריפלקס 3+3-12-4", "בידודית Low-E (בידוד תרמי)",
+            "בידודית טריפלקס 3+3-12-4", "בידודית Low-E",
             "בידודית עם צלון פנימי",
             "מחוסמת 4 מ\"מ", "מחוסמת 5 מ\"מ", "מחוסמת 6 מ\"מ", "מחוסמת 8 מ\"מ", "מחוסמת 10 מ\"מ", "מחוסמת 12 מ\"מ",
             "רגילה 4 מ\"מ", "רגילה 5 מ\"מ", "רגילה 6 מ\"מ"
         ],
         "finish": [
-            "שקוף (Clear)", "חלבי (Matte)", "אנטי-סאן (Anti-Sun)", "Low-E תרמי שקוף", "אקסטרה קליר (Extra Clear)",
-            "חום (Bronze)", "אפור (Grey)", "ירוק", "כחול",
-            "רפלקטיבי (מראה)", "צ'ינצ'ילה", "סבתא", "גרניט", "פסים/תריס"
+            "שקוף", "חלבי", "אנטי-סאן", "Low-E תרמי שקוף", "אקסטרה קליר",
+            "חום", "אפור", "ירוק", "כחול",
+            "רפלקטיבי", "צ'ינצ'ילה", "סבתא", "גרניט", "פסים/תריס"
         ]
     };
     const showerGlass = ["מחוסמת 6 מ\"מ", "מחוסמת 8 מ\"מ", "מחוסמת 10 מ\"מ"];
@@ -2229,7 +2278,7 @@
             fixTop: getVal('.fix-top-cm', ''),
             fixRight: getVal('.fix-right-cm', ''),
             fixLeft: getVal('.fix-left-cm', ''),
-            netType: getVal('.net-type', 'רשת שקופה (פיברגלס)'),
+            netType: getVal('.net-type', 'רשת שקופה'),
             monoBoxType: getVal('.mono-box-type', 'מונובלוק'),
             // pergola Stage 2
             prgType: getVal('.prg-type', 'wall'),
@@ -2260,6 +2309,7 @@
             hardwareColor: getVal('.hardware-color', 'ניקל מבריק'),
             cbStab: getChk('.cb-stab'),
             cbSeal: getChk('.cb-seal'),
+            showerCutouts: getShowerCutoutsFromCard(card),
             // joker
             jokerTitle: getVal('.joker-title', ''),
             jokerDesc: getVal('.joker-desc', ''),
@@ -2307,6 +2357,11 @@
             setVal('.hardware-color', d.hardwareColor);
             setChk('.cb-stab', d.cbStab);
             setChk('.cb-seal', d.cbSeal);
+            if (Array.isArray(d.showerCutouts) && d.showerCutouts.length) {
+                const sList = card.querySelector('.shower-cutouts-list');
+                if (sList) sList.innerHTML = '';
+                d.showerCutouts.forEach(ct => addShowerCutoutRow(card, ct));
+            }
         }
 
         setVal('.w-input', d.w);
@@ -2760,19 +2815,19 @@
                     <label>בחר סוג מוצר:</label>
                     <select class="item-type" onchange="updateItemFields(this); calculateAll(false);">
                 <option value="sliding">חלון הזזה</option>
-                <option value="pocket">חלון כיס (Pocket)</option>
-                <option value="hinge">חלון ציר (רגיל)</option>
-                <option value="kipp">חלון קיפ (פתיחה עליונה)</option>
-                <option value="tilt_turn">חלון דריי-קיפ (משולב)</option>
-                <option value="fixed">חלון קבוע (FIX)</option>
-                <option value="showcase">ויטרינה קבועה (Showcase)</option>
+                <option value="pocket">חלון כיס</option>
+                <option value="hinge">חלון ציר</option>
+                <option value="kipp">חלון קיפ</option>
+                <option value="tilt_turn">חלון דריי-קיפ</option>
+                <option value="fixed">חלון קבוע</option>
+                <option value="showcase">ויטרינה קבועה</option>
                 <option value="door">דלתות כניסה / לובי</option>
                 <option value="shutter">תריסים</option>
                 <option value="screen_roll">רשתות</option>
                 <option value="pergola">פרגולות</option>
                 <option value="fence">גדרות</option>
                 <option value="shower">מקלחונים</option>
-                <option value="joker">כללי (מותאם אישית)</option>
+                <option value="joker">פריט מותאם אישית</option>
                     </select>
                 </div>
                 <div style="flex:0.95;">
@@ -2791,20 +2846,20 @@
                 </div>
                 
                 <div class="alum-color-section">
-                    <label>🎨 גוון אלומיניום (לחץ על צבע לצביעה מיידית בהדמיה או הקלד גוון):</label>
+                    <label>🎨 גוון אלומיניום:</label>
                     <div class="color-swatches-bar">
-                        <button type="button" class="color-swatch-btn" data-cname="שחור מט (RAL 9005)" data-chex="#1e2226" onclick="selectCardColorSwatch(this)"><span class="swatch-dot" style="background:#1e2226;"></span>שחור מט</button>
-                        <button type="button" class="color-swatch-btn" data-cname="לבן קלאסי (RAL 9016)" data-chex="#f1f5f9" onclick="selectCardColorSwatch(this)"><span class="swatch-dot" style="background:#ffffff;"></span>לבן</button>
-                        <button type="button" class="color-swatch-btn" data-cname="לבן שמנת (RAL 1013)" data-chex="#eae3ce" onclick="selectCardColorSwatch(this)"><span class="swatch-dot" style="background:#eae3ce;"></span>שמנת</button>
-                        <button type="button" class="color-swatch-btn" data-cname="אפור גרפיט (RAL 7024)" data-chex="#3d4550" onclick="selectCardColorSwatch(this)"><span class="swatch-dot" style="background:#3d4550;"></span>גרפיט</button>
-                        <button type="button" class="color-swatch-btn" data-cname="כסוף / אפור בהיר (RAL 9006)" data-chex="#a8b4c2" onclick="selectCardColorSwatch(this)"><span class="swatch-dot" style="background:#a8b4c2;"></span>כסוף</button>
-                        <button type="button" class="color-swatch-btn" data-cname="ברונזה / חום (RAL 8014)" data-chex="#4f3826" onclick="selectCardColorSwatch(this)"><span class="swatch-dot" style="background:#4f3826;"></span>ברונזה</button>
+                        <button type="button" class="color-swatch-btn" data-cname="שחור מט" data-chex="#1e2226" onclick="selectCardColorSwatch(this)"><span class="swatch-dot" style="background:#1e2226;"></span>שחור מט</button>
+                        <button type="button" class="color-swatch-btn" data-cname="לבן קלאסי" data-chex="#f1f5f9" onclick="selectCardColorSwatch(this)"><span class="swatch-dot" style="background:#ffffff;"></span>לבן</button>
+                        <button type="button" class="color-swatch-btn" data-cname="לבן שמנת" data-chex="#eae3ce" onclick="selectCardColorSwatch(this)"><span class="swatch-dot" style="background:#eae3ce;"></span>שמנת</button>
+                        <button type="button" class="color-swatch-btn" data-cname="אפור גרפיט" data-chex="#3d4550" onclick="selectCardColorSwatch(this)"><span class="swatch-dot" style="background:#3d4550;"></span>גרפיט</button>
+                        <button type="button" class="color-swatch-btn" data-cname="כסוף / אפור בהיר" data-chex="#a8b4c2" onclick="selectCardColorSwatch(this)"><span class="swatch-dot" style="background:#a8b4c2;"></span>כסוף</button>
+                        <button type="button" class="color-swatch-btn" data-cname="ברונזה / חום" data-chex="#4f3826" onclick="selectCardColorSwatch(this)"><span class="swatch-dot" style="background:#4f3826;"></span>ברונזה</button>
                         <button type="button" class="color-swatch-btn" data-cname="דמוי עץ אלון" data-chex="#b07840" onclick="selectCardColorSwatch(this)"><span class="swatch-dot" style="background:#b07840;"></span>עץ אלון</button>
                         <button type="button" class="color-swatch-btn" data-cname="דמוי עץ אגוז" data-chex="#7c4a21" onclick="selectCardColorSwatch(this)"><span class="swatch-dot" style="background:#7c4a21;"></span>עץ אגוז</button>
-                        <button type="button" class="color-swatch-btn" data-cname="אבן / חול (RAL 1019)" data-chex="#c4b79c" onclick="selectCardColorSwatch(this)"><span class="swatch-dot" style="background:#c4b79c;"></span>אבן/חול</button>
+                        <button type="button" class="color-swatch-btn" data-cname="אבן / חול" data-chex="#c4b79c" onclick="selectCardColorSwatch(this)"><span class="swatch-dot" style="background:#c4b79c;"></span>אבן/חול</button>
                         <button type="button" class="color-swatch-btn" data-cname="זהב / שמפניה" data-chex="#b7903c" onclick="selectCardColorSwatch(this)"><span class="swatch-dot" style="background:#b7903c;"></span>זהב</button>
-                        <button type="button" class="color-swatch-btn" data-cname="ירוק (RAL 6005)" data-chex="#2d523c" onclick="selectCardColorSwatch(this)"><span class="swatch-dot" style="background:#2d523c;"></span>ירוק</button>
-                        <button type="button" class="color-swatch-btn" data-cname="כחול (RAL 5010)" data-chex="#1e4e79" onclick="selectCardColorSwatch(this)"><span class="swatch-dot" style="background:#1e4e79;"></span>כחול</button>
+                        <button type="button" class="color-swatch-btn" data-cname="ירוק" data-chex="#2d523c" onclick="selectCardColorSwatch(this)"><span class="swatch-dot" style="background:#2d523c;"></span>ירוק</button>
+                        <button type="button" class="color-swatch-btn" data-cname="כחול" data-chex="#1e4e79" onclick="selectCardColorSwatch(this)"><span class="swatch-dot" style="background:#1e4e79;"></span>כחול</button>
                     </div>
                     <div style="display:flex; gap:8px; align-items:stretch;">
                         <input type="text" class="color-shade" list="alumColorsList" placeholder="בחר גוון למעלה או הקלד גוון חופשי..." oninput="onCardColorTextInput(this)" onchange="onCardColorTextInput(this)" style="flex:1; margin-bottom:12px;">
@@ -2825,14 +2880,14 @@
 
                 <div class="dims-section">
                     <div class="row" style="margin-top:6px">
-                        <div><label class="w-label">רוחב (ס"מ)</label><input type="number" class="w-input" placeholder="100" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
-                        <div><label class="h-label">גובה (ס"מ)</label><input type="number" class="h-input" placeholder="100" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
+                        <div><label class="w-label">רוחב בס"מ</label><input type="number" class="w-input" placeholder="100" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
+                        <div><label class="h-label">גובה בס"מ</label><input type="number" class="h-input" placeholder="100" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
                     </div>
                 </div>
                 
                 <div class="row" style="margin-top:4px;">
                      <div class="opening-dir-container" style="display:none; flex:1">
-                        <label>כיוון פתיחה (צירים):</label>
+                        <label>כיוון פתיחה:</label>
                         <select class="open-dir" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
                             <option value="right">ימין</option>
                             <option value="left">שמאל</option>
@@ -2840,26 +2895,26 @@
                      </div>
                 </div>
 
-                <label>הערה למוצר (אופציונלי):</label>
+                <label>הערה למוצר:</label>
                 <input type="text" class="item-notes" placeholder="הזן הערה למוצר">
 
                 <div class="row">
                     <div><label>כמות</label><input type="number" class="qty-input" value="1" min="1" oninput="calculateAll(false)"></div>
-                    <div><label style="color:var(--primary)">מחיר יח' (₪)</label><input type="number" class="price-input" placeholder="מחיר פיקס" oninput="calculateAll(false)"></div>
+                    <div><label style="color:var(--primary)">מחיר יח' ₪</label><input type="number" class="price-input" placeholder="מחיר פיקס" oninput="calculateAll(false)"></div>
                 </div>
                 
                 <div class="sketch-actions-row" style="flex-wrap:wrap;">
                     <button type="button" class="btn-preview-sketch" onclick="openSketchInMode(this, 'blueprint')">📐 שרטוט אדריכלי</button>
-                    <button type="button" class="btn-preview-sketch" style="background:#f0fff4; color:#22543d; border-color:#68d391;" onclick="openSketchInMode(this, 'realistic')">🎨 הדמיה צבעונית חיה (בגוון שנבחר)</button>
+                    <button type="button" class="btn-preview-sketch" style="background:#f0fff4; color:#22543d; border-color:#68d391;" onclick="openSketchInMode(this, 'realistic')">🎨 הדמיה צבעונית חיה</button>
                 </div>
                 <div class="live-sketch-box">
                     <div class="view-mode-pills" style="margin-bottom:8px;">
-                        <button type="button" class="view-pill render-style-pill active" data-rstyle="blueprint" onclick="switchCardRenderStyle(this, 'blueprint')">📐 שרטוט אדריכלי (מידות)</button>
+                        <button type="button" class="view-pill render-style-pill active" data-rstyle="blueprint" onclick="switchCardRenderStyle(this, 'blueprint')">📐 שרטוט מידות</button>
                         <button type="button" class="view-pill render-style-pill" data-rstyle="realistic" onclick="switchCardRenderStyle(this, 'realistic')">🎨 הדמיה צבעונית חיה בגוון הנבחר</button>
                     </div>
                     <img class="live-sketch-img" alt="תצוגה מקדימה של השרטוט">
                     <div class="row" style="margin-top:8px; gap:6px;">
-                        <button type="button" class="btn-download-sketch" onclick="generateSketch(this)">📥 הורד תמונה (PNG)</button>
+                        <button type="button" class="btn-download-sketch" onclick="generateSketch(this)">📥 הורד תמונה</button>
                         <button type="button" class="btn-download-sketch" style="background:var(--whatsapp);" onclick="shareCardSketchToWhatsapp(this)">💬 שלח שרטוט/הדמיה ללקוח</button>
                     </div>
                 </div>
@@ -2881,7 +2936,7 @@
                 </div>
                 <div class="row" style="margin-top:14px">
                     <div><label>כמות</label><input type="number" class="qty-input-joker" value="1" min="1" oninput="calculateAll(false)"></div>
-                    <div><label style="color:var(--primary)">מחיר יח' / גלובלי (₪)</label><input type="number" class="price-input-joker" placeholder="0" oninput="calculateAll(false)"></div>
+                    <div><label style="color:var(--primary)">מחיר יח' / גלובלי ₪</label><input type="number" class="price-input-joker" placeholder="0" oninput="calculateAll(false)"></div>
                 </div>
             </div>
         `;
@@ -2988,19 +3043,22 @@
         
         alumSection.style.display = (type === 'shower') ? 'none' : 'block';
 
-        if (profSelect.options.length === 0) {
-            populateProfileSelect(profSelect);
-        }
+        populateProfileSelect(profSelect, '', type);
 
         if (type === 'shower') {
             extraPanel.innerHTML = `
                 <div class="shower-options">
-                    <label>תצורת מקלחון:</label>
+                    <label>סוג מקלחון:</label>
                     <select class="shower-config" onchange="updateShowerDims(this); refreshLiveSketchIfOpen(this.closest('.card'));">
-                        <option value="front">חזית (בין קירות)</option>
-                        <option value="corner">פינתי (90°)</option>
+                        <option value="front">מקלחון חזיתי</option>
+                        <option value="corner">מקלחון פינתי</option>
+                        <option value="sliding">מקלחון הזזה</option>
                     </select>
                     <div class="shower-layout-ui" style="margin-top:8px;"></div>
+                    <div style="margin-top:10px; padding:10px; background:#f8fafc; border:1px solid var(--border); border-radius:10px;">
+                        <button type="button" class="btn-mini-action" style="background:#ebf8ff; color:#2b6cb0; border-color:#90caf9;" onclick="addShowerCutoutRow(this.closest('.card'))">➕ הוסף פינוי בזכוכית קבועה</button>
+                        <div class="shower-cutouts-list" style="margin-top:4px;"></div>
+                    </div>
                     <label style="margin-top:8px;">פרזול וגימור:</label>
                     <div class="row">
                         <select class="handle-type" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
@@ -3014,8 +3072,8 @@
                             <option>זהב</option>
                         </select>
                     </div>
-                    <label class="checkbox-row"><input type="checkbox" class="cb-stab" checked onchange="refreshLiveSketchIfOpen(this.closest('.card'))"> <span>מוט חיזוק עליון (קבוע)</span></label>
-                    <label class="checkbox-row"><input type="checkbox" class="cb-seal" checked onchange="refreshLiveSketchIfOpen(this.closest('.card'))"> <span>סף מים תחתון (ספוילר)</span></label>
+                    <label class="checkbox-row"><input type="checkbox" class="cb-stab" checked onchange="refreshLiveSketchIfOpen(this.closest('.card'))"> <span>מוט חיזוק עליון</span></label>
+                    <label class="checkbox-row"><input type="checkbox" class="cb-seal" checked onchange="refreshLiveSketchIfOpen(this.closest('.card'))"> <span>סף מים תחתון</span></label>
                 </div>
             `;
             extraPanel.style.display = 'block';
@@ -3027,15 +3085,15 @@
         if (type === 'fixed' || type === 'showcase') {
             dimsSection.innerHTML = `
                 <div class="row" style="margin-top:6px">
-                    <div><label>רוחב (ס"מ)</label><input type="number" class="w-input" placeholder="120" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
-                    <div><label>גובה ימין (ס"מ)</label><input type="number" class="h-right-input" placeholder="100" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
-                    <div><label>גובה שמאל (ס"מ)</label><input type="number" class="h-left-input" placeholder="100" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
+                    <div><label>רוחב בס"מ</label><input type="number" class="w-input" placeholder="120" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
+                    <div><label>גובה ימין בס"מ</label><input type="number" class="h-right-input" placeholder="100" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
+                    <div><label>גובה שמאל בס"מ</label><input type="number" class="h-left-input" placeholder="100" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
                 </div>
             `;
             extraPanel.innerHTML = `
                 <div class="row">
-                    <div><label>חלוקות לאורך (עמודים)</label><input type="number" class="div-x" value="0" min="0" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
-                    <div><label>חלוקות לרוחב (קושרות)</label><input type="number" class="div-y" value="0" min="0" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
+                    <div><label>חלוקות לאורך</label><input type="number" class="div-x" value="0" min="0" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
+                    <div><label>חלוקות לרוחב</label><input type="number" class="div-y" value="0" min="0" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
                 </div>
             `;
             extraPanel.style.display = 'block';
@@ -3043,27 +3101,27 @@
             return;
         }
         
-        const hLabelText = (type === 'pergola') ? 'עומק / יציאה (ס"מ)' : 'גובה (ס"מ)';
+        const hLabelText = (type === 'pergola') ? 'עומק / יציאה בס"מ' : 'גובה בס"מ';
         const wPlaceholder = (type === 'pergola') ? '400' : '100';
         const hPlaceholder = (type === 'pergola') ? '300' : '100';
         dimsSection.innerHTML = `
             <div class="row" style="margin-top:6px">
-                <div><label class="w-label">רוחב (ס"מ)</label><input type="number" class="w-input" placeholder="${wPlaceholder}" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
+                <div><label class="w-label">רוחב בס"מ</label><input type="number" class="w-input" placeholder="${wPlaceholder}" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
                 <div><label class="h-label">${hLabelText}</label><input type="number" class="h-input" placeholder="${hPlaceholder}" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
             </div>
         `;
 
         const fixedPanelsControlsHtml = `
             <div style="margin-top:8px; border-top:1px dashed #cbd5e0; padding-top:8px;">
-                <button type="button" class="btn-mini-action" style="width:100%; justify-content:center; background:#edf2f7; color:var(--primary); border-color:#cbd5e0;" onclick="toggleWinFixedPanelsBox(this)">➕ שילוב קבועים במפתח (קבוע תחתון / עליון / צד בשרטוט)</button>
+                <button type="button" class="btn-mini-action" style="width:100%; justify-content:center; background:#edf2f7; color:var(--primary); border-color:#cbd5e0;" onclick="toggleWinFixedPanelsBox(this)">➕ שילוב קבועים במפתח</button>
                 <div class="win-fixed-panels-box" style="display:none; background:#fff; border:1px solid #cbd5e0; padding:10px; border-radius:10px; margin-top:6px;">
                     <div class="row">
-                        <div><label style="font-size:12px;">קבוע תחתון (ס״מ)</label><input type="number" class="fix-bottom-cm" placeholder="למשל 50" min="0" oninput="refreshLiveSketchIfOpen(this.closest('.card'))" style="padding:8px; margin-bottom:6px;"></div>
-                        <div><label style="font-size:12px;">קבוע עליון (ס״מ)</label><input type="number" class="fix-top-cm" placeholder="למשל 40" min="0" oninput="refreshLiveSketchIfOpen(this.closest('.card'))" style="padding:8px; margin-bottom:6px;"></div>
+                        <div><label style="font-size:12px;">קבוע תחתון בס"מ</label><input type="number" class="fix-bottom-cm" placeholder="למשל 50" min="0" oninput="refreshLiveSketchIfOpen(this.closest('.card'))" style="padding:8px; margin-bottom:6px;"></div>
+                        <div><label style="font-size:12px;">קבוע עליון בס"מ</label><input type="number" class="fix-top-cm" placeholder="למשל 40" min="0" oninput="refreshLiveSketchIfOpen(this.closest('.card'))" style="padding:8px; margin-bottom:6px;"></div>
                     </div>
                     <div class="row">
-                        <div><label style="font-size:12px;">קבוע צד ימין (ס״מ)</label><input type="number" class="fix-right-cm" placeholder="0" min="0" oninput="refreshLiveSketchIfOpen(this.closest('.card'))" style="padding:8px; margin-bottom:0;"></div>
-                        <div><label style="font-size:12px;">קבוע צד שמאל (ס״מ)</label><input type="number" class="fix-left-cm" placeholder="0" min="0" oninput="refreshLiveSketchIfOpen(this.closest('.card'))" style="padding:8px; margin-bottom:0;"></div>
+                        <div><label style="font-size:12px;">קבוע צד ימין בס"מ</label><input type="number" class="fix-right-cm" placeholder="0" min="0" oninput="refreshLiveSketchIfOpen(this.closest('.card'))" style="padding:8px; margin-bottom:0;"></div>
+                        <div><label style="font-size:12px;">קבוע צד שמאל בס"מ</label><input type="number" class="fix-left-cm" placeholder="0" min="0" oninput="refreshLiveSketchIfOpen(this.closest('.card'))" style="padding:8px; margin-bottom:0;"></div>
                     </div>
                 </div>
             </div>`;
@@ -3072,10 +3130,10 @@
             <div class="net-type-wrap" style="display:none; margin-bottom:8px; padding-right:24px;">
                 <label style="font-size:12px;">סוג רשת:</label>
                 <select class="net-type" onchange="refreshLiveSketchIfOpen(this.closest('.card'))" style="padding:8px; font-size:13.5px; margin-bottom:0;">
-                    <option value="רשת שקופה (פיברגלס)">רשת שקופה (פיברגלס משודרגת)</option>
-                    <option value="רשת פליסה (הרמוניקה)">רשת פליסה (הרמוניקה / אקורדיון)</option>
-                    <option value="רשת נגד בעלי חיים">רשת נגד בעלי חיים (עמידה במיוחד)</option>
+                    <option value="רשת שקופה">רשת שקופה</option>
                     <option value="רשת גלילה">רשת גלילה</option>
+                    <option value="רשת הזזה">רשת הזזה</option>
+                    <option value="רשת קבועה">רשת קבועה</option>
                     <option value="רשת אלומיניום תקנית">רשת אלומיניום תקנית</option>
                 </select>
             </div>`;
@@ -3087,15 +3145,15 @@
                         <label>סוג ארגז תריס</label>
                         <select class="mono-box-type" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
                             <option value="מונובלוק">ארגז מונובלוק</option>
-                            <option value="פנימי סמוי">ארגז פנימי סמוי (בקיר)</option>
-                            <option value="חיצוני">ארגז חיצוני (מיני)</option>
+                            <option value="פנימי סמוי">ארגז פנימי סמוי</option>
+                            <option value="חיצוני">ארגז חיצוני</option>
                         </select>
                     </div>
-                    <div><label>גובה ארגז (ס"מ)</label><input type="number" class="mono-h" value="28" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
+                    <div><label>גובה ארגז בס"מ</label><input type="number" class="mono-h" value="28" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
                 </div>
                 <div class="row" style="margin-top:4px">
                     <div><label>סוג שלב</label><select class="mono-slat" onchange="refreshLiveSketchIfOpen(this.closest('.card'))"><option>שלב אור</option><option>שלב אור משוך</option><option>מוקצף</option><option>שלב משוך</option></select></div>
-                    <div><label>הפעלה / מנוע</label><select class="mono-motor" onchange="refreshLiveSketchIfOpen(this.closest('.card'))"><option>חשמלי</option><option>סומפי (Somfy)</option><option>ידני (רצועה)</option></select></div>
+                    <div><label>הפעלה / מנוע</label><select class="mono-motor" onchange="refreshLiveSketchIfOpen(this.closest('.card'))"><option>חשמלי</option><option>סומפי</option><option>ידני</option></select></div>
                 </div>
             </div>`;
 
@@ -3108,12 +3166,12 @@
                 <div><label>סוג מפגש</label><select class="sl-meeting" onchange="refreshLiveSketchIfOpen(this.closest('.card'))"><option value="side">צד לצד</option><option value="center">מפגש מרכזי</option></select></div>
             </div>
             <label>חלוקה דקורטיבית בכנף:</label>
-            <select class="sl-div" onchange="refreshLiveSketchIfOpen(this.closest('.card'))"><option value="none">ללא חלוקה (זכוכית חלקה)</option><option value="strips">פסים אופקיים</option><option value="grid">קוביות (בלגי)</option></select>
+            <select class="sl-div" onchange="refreshLiveSketchIfOpen(this.closest('.card'))"><option value="none">ללא חלוקה</option><option value="strips">פסים אופקיים</option><option value="grid">חלוקה בלגית</option></select>
             <div style="margin-top:8px; border-top:1px solid #cbd5e0; padding-top:8px;">
                 <label class="checkbox-row"><input type="checkbox" class="cb-slat-blind" onchange="refreshLiveSketchIfOpen(this.closest('.card'))"> <span>תריס שלבים הזזה</span></label>
                 <label class="checkbox-row"><input type="checkbox" class="cb-net" onchange="toggleNetTypeWrap(this); refreshLiveSketchIfOpen(this.closest('.card'))"> <span>כולל רשת</span></label>
                 ${netTypeSelectorHtml}
-                <label class="checkbox-row"><input type="checkbox" class="cb-monoblock" onchange="toggleMonoblock(this)"> <span style="font-weight:700; color:var(--primary)">כולל תריס גלילה עליון (מונובלוק / סמוי)</span></label>
+                <label class="checkbox-row"><input type="checkbox" class="cb-monoblock" onchange="toggleMonoblock(this)"> <span style="font-weight:700; color:var(--primary)">כולל תריס גלילה עליון</span></label>
                 ${monoblockBoxOptionsHtml}
                 ${fixedPanelsControlsHtml}
             </div>`;
@@ -3124,24 +3182,24 @@
                     <label>מבנה כנפיים (${type === 'tilt_turn' ? 'דריי-קיפ' : 'ציר'}):</label>
                     <select class="hinge-layout" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
                         <option value="1wing">כנף אחת נפתחת</option>
-                        <option value="2wing">2 כנפיים (דו-כנפי מפגש אמצע)</option>
+                        <option value="2wing">2 כנפיים</option>
                         <option value="fix_right_wing">קבוע ימין + כנף נפתחת שמאל</option>
                         <option value="fix_left_wing">קבוע שמאל + כנף נפתחת ימין</option>
                     </select>
                 </div>
                 <div>
-                    <label>חלוקה בכנף (בלגי):</label>
+                    <label>חלוקה בכנף:</label>
                     <select class="sl-div" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
-                        <option value="none">ללא חלוקה (זכוכית חלקה)</option>
+                        <option value="none">ללא חלוקה</option>
                         <option value="strips">פסים אופקיים</option>
-                        <option value="grid">קוביות (בלגי)</option>
+                        <option value="grid">חלוקה בלגית</option>
                     </select>
                 </div>
             </div>
             <div style="margin-top:4px;">
-                <label class="checkbox-row"><input type="checkbox" class="${type === 'tilt_turn' ? 'cb-net-pull' : 'cb-net'}" onchange="toggleNetTypeWrap(this); refreshLiveSketchIfOpen(this.closest('.card'))"> <span>כולל רשת (קבועה / נשלפת)</span></label>
+                <label class="checkbox-row"><input type="checkbox" class="${type === 'tilt_turn' ? 'cb-net-pull' : 'cb-net'}" onchange="toggleNetTypeWrap(this); refreshLiveSketchIfOpen(this.closest('.card'))"> <span>כולל רשת</span></label>
                 ${netTypeSelectorHtml}
-                <label class="checkbox-row"><input type="checkbox" class="cb-monoblock" onchange="toggleMonoblock(this)"> <span style="font-weight:700; color:var(--primary)">כולל תריס גלילה עליון (מונובלוק / סמוי)</span></label>
+                <label class="checkbox-row"><input type="checkbox" class="cb-monoblock" onchange="toggleMonoblock(this)"> <span style="font-weight:700; color:var(--primary)">כולל תריס גלילה עליון</span></label>
                 ${monoblockBoxOptionsHtml}
                 ${fixedPanelsControlsHtml}
             </div>`;
@@ -3167,24 +3225,24 @@
                     <select class="dr-layout" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
                         <option value="1wing">כנף אחת</option>
                         <option value="1_5wing">כנף וחצי</option>
-                        <option value="2wing">דו-כנפית (2 כנפיים שוות)</option>
+                        <option value="2wing">דו-כנפית</option>
                     </select>
                 </div>
                 <div>
                     <label>עיצוב ומילוי דלת:</label>
                     <select class="dr-style" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
-                        <option value="full_glass">זכוכית מלאה (לובי / ויטרינה)</option>
-                        <option value="half_panel">דלת שירות (חצי זכוכית / חצי פאנל-תריס)</option>
+                        <option value="full_glass">זכוכית מלאה</option>
+                        <option value="half_panel">דלת שירות</option>
                         <option value="solid_panel">פאנל אלומיניום אטום מעוצב</option>
-                        <option value="belgian_grid">חלוקה בלגית (קוביות)</option>
+                        <option value="belgian_grid">חלוקה בלגית</option>
                     </select>
                 </div>
             </div>
-            <label>תוספות קבועים סביב הדלת (ס"מ - השאר ריק אם אין):</label>
+            <label>תוספות קבועים סביב הדלת בס"מ:</label>
             <div class="row">
-                <div><input type="number" class="dr-top" placeholder="קבוע עליון (ס״מ)" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
-                <div><input type="number" class="dr-side" placeholder="קבוע צד ימין (ס״מ)" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
-                <div><input type="number" class="dr-side-left" placeholder="קבוע צד שמאל (ס״מ)" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
+                <div><input type="number" class="dr-top" placeholder="קבוע עליון בס"מ" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
+                <div><input type="number" class="dr-side" placeholder="קבוע צד ימין בס"מ" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
+                <div><input type="number" class="dr-side-left" placeholder="קבוע צד שמאל בס"מ" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
             </div>
             <label>מחזיר שמן:</label>
             <select class="dr-closer" onchange="refreshLiveSketchIfOpen(this.closest('.card'))"><option value="none">ללא</option><option value="top">מחזיר שמן חיצוני עליון</option><option value="floor">משאבה רצפתית</option></select>`;
@@ -3195,7 +3253,7 @@
                 <div><label>סוג שלב</label><select class="sht-slat" onchange="refreshLiveSketchIfOpen(this.closest('.card'))"><option value="light">שלב אור</option><option value="foam">מוקצף</option><option value="pulled">שלב משוך</option></select></div>
             </div>
             <div class="row">
-                <div><label>הפעלה / מנוע</label><select class="sht-motor"><option>חשמלי</option><option>סומפי (Somfy)</option><option>ידני</option></select></div>
+                <div><label>הפעלה / מנוע</label><select class="sht-motor"><option>חשמלי</option><option>סומפי</option><option>ידני</option></select></div>
             </div>`;
         } else if (type === 'pergola') {
             const curMode = card.dataset.prgSketchMode || 'both';
@@ -3204,15 +3262,15 @@
                 <div>
                     <label>סוג התקנה</label>
                     <select class="prg-type" onchange="togglePergolaPost(this); refreshLiveSketchIfOpen(this.closest('.card'))">
-                        <option value="wall">תלויה (ללא עמודים)</option>
-                        <option value="stand">עומדת (כולל עמודים)</option>
+                        <option value="wall">תלויה</option>
+                        <option value="stand">עומדת</option>
                     </select>
                 </div>
                 <div>
                     <label>חלוקת הפרגולה לשדות</label>
                     <select class="prg-fields" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
-                        <option value="1">שדה 1 (ללא קורת חלוקה)</option>
-                        <option value="2">2 שדות (קורת חלוקה באמצע)</option>
+                        <option value="1">שדה 1</option>
+                        <option value="2">2 שדות</option>
                         <option value="3">3 שדות</option>
                         <option value="4">4 שדות</option>
                         <option value="5">5 שדות</option>
@@ -3224,30 +3282,30 @@
                     <label>מספר עמודים בחזית</label>
                     <select class="prg-posts-count" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
                         <option value="2">2 עמודים</option>
-                        <option value="3">3 עמודים (כולל עמוד אמצע)</option>
+                        <option value="3">3 עמודים</option>
                         <option value="4">4 עמודים</option>
                         <option value="5">5 עמודים</option>
                     </select>
                 </div>
                 <div>
-                    <label>גובה עמודים (ס"מ)</label>
+                    <label>גובה עמודים בס"מ</label>
                     <input type="number" class="prg-post-h" value="250" placeholder="250" oninput="refreshLiveSketchIfOpen(this.closest('.card'))">
                 </div>
             </div>
             <div class="row">
                 <div>
-                    <label>כיוון הצללה (רפפות)</label>
+                    <label>כיוון הצללה</label>
                     <select class="prg-dir" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
-                        <option value="width">לרוחב (מקביל לקיר)</option>
-                        <option value="length">לאורך (ניצב לקיר)</option>
-                        <option value="grid">שתי וערב (כוורת)</option>
+                        <option value="width">לרוחב</option>
+                        <option value="length">לאורך</option>
+                        <option value="grid">שתי וערב</option>
                     </select>
                 </div>
                 <div>
                     <label>קירוי עליון נגד גשם</label>
                     <select class="prg-roof-cover" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
-                        <option value="none">ללא קירוי (הצללה בלבד)</option>
-                        <option value="סנטף BH">סנטף BH (חצי שקוף אטום למים)</option>
+                        <option value="none">ללא קירוי</option>
+                        <option value="סנטף BH">סנטף BH</option>
                         <option value="פוליגל / פוליקרבונט">פוליגל / פוליקרבונט</option>
                         <option value="פאנל מבודד">פאנל מבודד</option>
                     </select>
@@ -3268,14 +3326,14 @@
             </div>
             <div style="margin-top:10px; padding:10px; background:#f8fafc; border:1px solid var(--border); border-radius:10px;">
                 <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                    <button type="button" class="btn-mini-action" style="background:white; color:var(--primary); border-color:#90caf9;" onclick="togglePergolaFourSides(this)">📐 התאם 4 צלעות (טרפז / אלכסון)</button>
-                    <button type="button" class="btn-mini-action" style="background:#ebf8ff; color:#2b6cb0; border-color:#90caf9;" onclick="addPergolaCutoutRow(this.closest('.card'))">➕ הוסף פינוי (מגרעת)</button>
+                    <button type="button" class="btn-mini-action" style="background:white; color:var(--primary); border-color:#90caf9;" onclick="togglePergolaFourSides(this)">📐 התאם 4 צלעות</button>
+                    <button type="button" class="btn-mini-action" style="background:#ebf8ff; color:#2b6cb0; border-color:#90caf9;" onclick="addPergolaCutoutRow(this.closest('.card'))">➕ הוסף פינוי</button>
                 </div>
                 <div class="prg-4sides-box" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
-                    <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">הזן מידה שונה רק בצלע שאינה שווה (השאר ריק כדי להשתמש ברוחב/יציאה הכלליים):</div>
+                    <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">הזן מידה רק בצלע השונה:</div>
                     <div class="row">
-                        <div><label style="font-size:12px;">רוחב אחורי (קיר)</label><input type="number" class="prg-w-back" placeholder="כמו רוחב" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
-                        <div><label style="font-size:12px;">רוחב קדמי (חזית)</label><input type="number" class="prg-w-front" placeholder="כמו רוחב" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
+                        <div><label style="font-size:12px;">רוחב אחורי</label><input type="number" class="prg-w-back" placeholder="כמו רוחב" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
+                        <div><label style="font-size:12px;">רוחב קדמי</label><input type="number" class="prg-w-front" placeholder="כמו רוחב" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
                     </div>
                     <div class="row">
                         <div><label style="font-size:12px;">עומק צד ימין</label><input type="number" class="prg-d-right" placeholder="כמו יציאה" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
@@ -3286,9 +3344,9 @@
             </div>
             <label style="margin-top:8px; color:var(--primary);">בחר אופן תצוגת שרטוט פרגולה:</label>
             <div class="view-mode-pills">
-                <button type="button" class="view-pill ${curMode==='plan'?'active':''}" data-mode="plan" onclick="setPergolaSketchMode(this, 'plan')">📐 מבט על (שדות וגג)</button>
+                <button type="button" class="view-pill ${curMode==='plan'?'active':''}" data-mode="plan" onclick="setPergolaSketchMode(this, 'plan')">📐 מבט על</button>
                 <button type="button" class="view-pill ${curMode==='elevation'?'active':''}" data-mode="elevation" onclick="setPergolaSketchMode(this, 'elevation')">🏛️ מבט חזית ועמודים</button>
-                <button type="button" class="view-pill ${curMode==='both'?'active':''}" data-mode="both" onclick="setPergolaSketchMode(this, 'both')">✨ משולב (שניהם)</button>
+                <button type="button" class="view-pill ${curMode==='both'?'active':''}" data-mode="both" onclick="setPergolaSketchMode(this, 'both')">✨ משולב</button>
             </div>`;
         } else if (type === 'screen_roll') {
             html = `
@@ -3296,17 +3354,15 @@
                 <div>
                     <label>סוג מערכת רשת:</label>
                     <select class="scr-system" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
-                        <option value="roll">רשת גלילה אנכית (קפיץ עליון)</option>
-                        <option value="plisse">רשת פליסה (הרמוניקה לאורך)</option>
                         <option value="sliding">כנף רשת הזזה על מסילה</option>
+                        <option value="roll">רשת גלילה אנכית</option>
                         <option value="fixed">רשת קבועה / נשלפת</option>
                     </select>
                 </div>
                 <div>
                     <label>סוג בד הרשת:</label>
                     <select class="net-type" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
-                        <option value="רשת שקופה (פיברגלס)">רשת שקופה (פיברגלס משודרגת)</option>
-                        <option value="רשת נגד בעלי חיים">רשת נגד בעלי חיים (עמידה במיוחד)</option>
+                        <option value="רשת שקופה">רשת שקופה</option>
                         <option value="רשת אלומיניום תקנית">רשת אלומיניום תקנית</option>
                     </select>
                 </div>
@@ -3318,8 +3374,8 @@
                     <label>סוג מערכת גדר / שער:</label>
                     <select class="fence-kind" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
                         <option value="fence_only">גדר אלומיניום בלבד</option>
-                        <option value="fence_with_gate">גדר + שער כניסה (פשפש)</option>
-                        <option value="pedestrian_gate">שער כניסה (פשפש) כולל מנעול/ידית</option>
+                        <option value="fence_with_gate">גדר + שער כניסה</option>
+                        <option value="pedestrian_gate">שער כניסה כולל מנעול וידית</option>
                         <option value="sliding_gate">שער חניה נגרר / קונזולי</option>
                         <option value="double_gate">שער חניה דו-כנפי</option>
                     </select>
@@ -3340,13 +3396,13 @@
                 <div>
                     <label>כיוון ועיצוב שלבים:</label>
                     <select class="fence-dir" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
-                        <option value="horizontal">שלבים אופקיים (הייטק)</option>
-                        <option value="vertical">פרופילים אנכיים (עומדים)</option>
-                        <option value="solid">רפפה אטומה (ללא מרווח)</option>
+                        <option value="horizontal">שלבים אופקיים</option>
+                        <option value="vertical">פרופילים אנכיים</option>
+                        <option value="solid">רפפה אטומה</option>
                     </select>
                 </div>
                 <div>
-                    <label>מרווח בין שלבים (ס"מ):</label>
+                    <label>מרווח בין שלבים בס"מ:</label>
                     <input type="number" class="fence-space" value="2" min="0" step="0.5" placeholder="2" oninput="refreshLiveSketchIfOpen(this.closest('.card'))">
                 </div>
             </div>`;
@@ -3384,29 +3440,38 @@
         const dimsSection = card.querySelector('.dims-section');
         const layoutUI = card.querySelector('.shower-layout-ui');
         
-        if (config === 'front') {
+        if (config === 'front' || config === 'sliding') {
             dimsSection.innerHTML = `
                 <div class="row" style="margin-top:6px">
-                    <div><label>רוחב פתח (ס"מ)</label><input type="number" class="w-input" placeholder="120" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
-                    <div><label>גובה (ס"מ)</label><input type="number" class="h-input" placeholder="190" value="190" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
+                    <div><label>רוחב פתח בס"מ</label><input type="number" class="w-input" placeholder="120" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
+                    <div><label>גובה בס"מ</label><input type="number" class="h-input" placeholder="190" value="190" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
                 </div>`;
-            layoutUI.innerHTML = `
-                <label>הרכב חזית:</label>
-                <select class="shower-layout-type" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
-                    <option value="1wing">כנף אחת</option>
-                    <option value="2wing">2 כנפיים (פרפר)</option>
-                    <option value="fix_wing">קבוע + כנף</option>
-                    <option value="2fix_2wing">2 קבועים + 2 דלתות (מפגש אמצע)</option>
-                    <option value="fix_wing_fix">קבוע + דלת + קבוע</option>
-                    <option value="sliding">חזית הזזה</option>
-                    <option value="bath_screen">אמבטיון (קבוע + כנף מתקפלת על אמבטיה)</option>
-                </select>`;
+            if (config === 'sliding') {
+                layoutUI.innerHTML = `
+                    <label>הרכב מקלחון הזזה:</label>
+                    <select class="shower-layout-type" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
+                        <option value="sliding">קבוע + דלת הזזה</option>
+                        <option value="2fix_2wing">2 קבועים + 2 דלתות הזזה</option>
+                        <option value="fix_wing_fix">קבוע + דלת הזזה + קבוע</option>
+                    </select>`;
+            } else {
+                layoutUI.innerHTML = `
+                    <label>הרכב חזית:</label>
+                    <select class="shower-layout-type" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
+                        <option value="1wing">כנף אחת</option>
+                        <option value="2wing">2 כנפיים</option>
+                        <option value="fix_wing">קבוע + כנף</option>
+                        <option value="2fix_2wing">2 קבועים + 2 דלתות</option>
+                        <option value="fix_wing_fix">קבוע + דלת + קבוע</option>
+                        <option value="bath_screen">אמבטיון</option>
+                    </select>`;
+            }
         } else {
             dimsSection.innerHTML = `
                 <div class="row" style="margin-top:6px">
-                    <div><label>רוחב ימין (ס"מ)</label><input type="number" class="w-right-input" placeholder="80" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
-                    <div><label>רוחב שמאל (ס"מ)</label><input type="number" class="w-left-input" placeholder="80" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
-                    <div><label>גובה (ס"מ)</label><input type="number" class="h-input" placeholder="190" value="190" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
+                    <div><label>רוחב ימין בס"מ</label><input type="number" class="w-right-input" placeholder="80" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
+                    <div><label>רוחב שמאל בס"מ</label><input type="number" class="w-left-input" placeholder="80" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
+                    <div><label>גובה בס"מ</label><input type="number" class="h-input" placeholder="190" value="190" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
                 </div>`;
             layoutUI.innerHTML = `
                 <div class="row">
@@ -3625,9 +3690,9 @@
 
         if (type === 'shower') {
             const configVal = card.querySelector('.shower-config').value;
-            const configName = configVal === 'front' ? 'חזית (בין קירות)' : 'פינתי (90°)';
-            specsLines.push(`דגם: ${profile} | תצורה: ${configName}`);
-            if (configVal === 'front') {
+            const configName = configVal === 'front' ? 'מקלחון חזיתי' : (configVal === 'sliding' ? 'מקלחון הזזה' : 'מקלחון פינתי');
+            specsLines.push(`דגם: ${configName}`);
+            if (configVal === 'front' || configVal === 'sliding') {
                 const layoutEl = card.querySelector('.shower-layout-type');
                 if (layoutEl) specsLines.push(`הרכב: ${layoutEl.options[layoutEl.selectedIndex].text}`);
             } else {
@@ -3635,21 +3700,35 @@
                 const lEl = card.querySelector('.shower-side-l');
                 if (rEl && lEl) specsLines.push(`צד ימין: ${rEl.options[rEl.selectedIndex].text} | צד שמאל: ${lEl.options[lEl.selectedIndex].text}`);
             }
+            const shCuts = getShowerCutoutsFromCard(card);
+            if (shCuts.length) {
+                const posNames = {
+                    bottom_right: 'פינה תחתונה ימין',
+                    bottom_left: 'פינה תחתונה שמאל',
+                    top_right: 'פינה עליונה ימין',
+                    top_left: 'פינה עליונה שמאל'
+                };
+                const cutTxt = shCuts.map((ct, i) => {
+                    const fixPart = ct.fixedW > 0 ? `, רוחב קבוע ${ct.fixedW} ס"מ` : '';
+                    return `פינוי ${i + 1} - ${posNames[ct.pos] || ct.pos}: רוחב ${ct.width} × גובה ${ct.height} ס"מ${fixPart}`;
+                }).join(' | ');
+                specsLines.push(`פינוי בזכוכית קבועה: ${cutTxt}`);
+            }
             const glass = card.querySelector('.glass-type').value;
             const finish = card.querySelector('.glass-finish').value;
             specsLines.push(`זכוכית: ${glass}, ${finish}`);
             const handleEl = card.querySelector('.handle-type');
             const handleName = handleEl ? handleEl.options[handleEl.selectedIndex].text : '';
             const hwColor = card.querySelector('.hardware-color').value;
-            specsLines.push(`פרזול: ${hwColor} (${handleName})`);
+            specsLines.push(`פרזול: ${hwColor}, ${handleName}`);
             const showerAddons = [];
             if (card.querySelector('.cb-stab') && card.querySelector('.cb-stab').checked) showerAddons.push('מוט חיזוק עליון');
-            if (card.querySelector('.cb-seal') && card.querySelector('.cb-seal').checked) showerAddons.push('סף מים (ספוילר)');
+            if (card.querySelector('.cb-seal') && card.querySelector('.cb-seal').checked) showerAddons.push('סף מים');
             if (showerAddons.length) specsLines.push(`אביזרים: ${showerAddons.join(', ')}`);
 
             const h = card.querySelector('.h-input').value || '190';
             let dimsText = '';
-            if (configVal === 'front') {
+            if (configVal === 'front' || configVal === 'sliding') {
                 const w = card.querySelector('.w-input').value || '120';
                 dimsText = `${w} × ${h}`;
             } else {
@@ -3684,7 +3763,7 @@
             const divEl = card.querySelector('.sl-div');
             const divVal = divEl ? divEl.value : 'none';
             const divText = divEl ? divEl.options[divEl.selectedIndex].text : '';
-            specsLines.push(`מבנה: ${sashes} כנפיים${tracksTxt ? ` (${tracksTxt})` : ''}, ${meetingText}${divVal !== 'none' ? `, חלוקה: ${divText}` : ''}`);
+            specsLines.push(`מבנה: ${sashes} כנפיים${tracksTxt ? `, ${tracksTxt}` : ''}, ${meetingText}${divVal !== 'none' ? `, חלוקה: ${divText}` : ''}`);
         } else if (type === 'hinge' || type === 'tilt_turn') {
             const hlEl = card.querySelector('.hinge-layout');
             if (hlEl && hlEl.value !== '1wing') {
@@ -3714,7 +3793,7 @@
             const doorParts = [];
             if (topH) doorParts.push(`קבוע עליון (${topH} ס"מ)`);
             if (sideW) doorParts.push(`קבוע צד ימין (${sideW} ס"מ)`);
-            if (sideLeftW) doorParts.push(`קבוע צד שמאל (${sideLeftW} ס"מ)`);
+            if (sideLeftW) doorParts.push(`קבוע צד שמאל ${sideLeftW} ס"מ`);
             if (closerVal !== 'none') doorParts.push(closerEl.options[closerEl.selectedIndex].text);
             if (doorParts.length) specsLines.push(`תוספות דלת: ${doorParts.join(', ')}`);
         } else if (type === 'screen_roll') {
@@ -3736,7 +3815,7 @@
             const ledVal = card.querySelector('.prg-led') ? card.querySelector('.prg-led').value : 'none';
             const prgDirEl = card.querySelector('.prg-dir');
             const hasGutter = card.querySelector('.prg-gutter').checked;
-            specsLines.push(`התקנה: ${isStand ? `עומדת (${postsCnt} עמודים, גובה ${postH} ס"מ)` : 'תלויה'} | חלוקה: ${fieldsCnt} שדות`);
+            specsLines.push(`התקנה: ${isStand ? `עומדת - ${postsCnt} עמודים, גובה ${postH} ס"מ` : 'תלויה'} | חלוקה: ${fieldsCnt} שדות`);
             specsLines.push(`הצללה: ${prgDirEl.options[prgDirEl.selectedIndex].text}${roofCover !== 'none' ? ` | קירוי: ${roofCover}` : ''}${ledVal !== 'none' ? ` | ${ledVal}` : ''}${hasGutter ? ' | כולל מרזב' : ''}`);
             const pGeom = getPergolaGeometryFromCard(card);
             if (pGeom.isCustomSides) {
@@ -3746,7 +3825,7 @@
                 const edgeNames = { back: 'קורה אחורית', front: 'חזית', right: 'צד ימין', left: 'צד שמאל' };
                 const cutDesc = pGeom.cutouts.map((ct, i) => {
                     const posTxt = ct.offset > 0 ? `במרחק ${ct.offset} ס"מ מהפינה` : 'צמוד לפינה';
-                    return `פינוי ${i + 1} (${edgeNames[ct.edge] || ct.edge}, ${posTxt}): ${ct.width}×${ct.depth} ס"מ`;
+                    return `פינוי ${i + 1} - ${edgeNames[ct.edge] || ct.edge}, ${posTxt}: ${ct.width}×${ct.depth} ס"מ`;
                 }).join(' | ');
                 specsLines.push(`פינויים / מגרעות: ${cutDesc}`);
             }
@@ -3757,7 +3836,7 @@
             const space = card.querySelector('.fence-space').value || '2';
             const kindTxt = fKindEl ? fKindEl.options[fKindEl.selectedIndex].text : 'גדר';
             const dirTxt = fDirEl ? fDirEl.options[fDirEl.selectedIndex].text : '';
-            specsLines.push(`מערכת: ${kindTxt} | חלוקה: ${fFields} שדות | ${dirTxt} (מרווח: ${space} ס"מ)`);
+            specsLines.push(`מערכת: ${kindTxt} | חלוקה: ${fFields} שדות | ${dirTxt}, מרווח: ${space} ס"מ`);
         }
 
         // קבועים משולבים בחלון (תחתון / עליון / ימין / שמאל)
@@ -3766,10 +3845,10 @@
         const fRight = parseFloat(card.querySelector('.fix-right-cm') ? card.querySelector('.fix-right-cm').value : '') || 0;
         const fLeft = parseFloat(card.querySelector('.fix-left-cm') ? card.querySelector('.fix-left-cm').value : '') || 0;
         const fixedParts = [];
-        if (fBot > 0) fixedParts.push(`קבוע תחתון (${fBot} ס"מ)`);
-        if (fTop > 0) fixedParts.push(`קבוע עליון (${fTop} ס"מ)`);
-        if (fRight > 0) fixedParts.push(`קבוע ימין (${fRight} ס"מ)`);
-        if (fLeft > 0) fixedParts.push(`קבוע שמאל (${fLeft} ס"מ)`);
+        if (fBot > 0) fixedParts.push(`קבוע תחתון ${fBot} ס"מ`);
+        if (fTop > 0) fixedParts.push(`קבוע עליון ${fTop} ס"מ`);
+        if (fRight > 0) fixedParts.push(`קבוע ימין ${fRight} ס"מ`);
+        if (fLeft > 0) fixedParts.push(`קבוע שמאל ${fLeft} ס"מ`);
         if (fixedParts.length) specsLines.push(`שילוב קבועים במפתח: ${fixedParts.join(', ')}`);
 
         // תוספות משותפות (מונובלוק, תריס שלבים, רשת)
@@ -3790,7 +3869,7 @@
             const mH = card.querySelector('.mono-h').value || '28';
             const mSlat = card.querySelector('.mono-slat').value;
             const mMotor = card.querySelector('.mono-motor').value;
-            specsLines.push(`תריס גלילה עליון (${mBoxType} ${mH} ס"מ): ${mSlat}, הפעלה: ${mMotor}`);
+            specsLines.push(`תריס גלילה עליון - ${mBoxType} ${mH} ס"מ: ${mSlat}, הפעלה: ${mMotor}`);
         }
 
         if (notes) specsLines.push(`הערה: ${notes}`);
@@ -3800,7 +3879,7 @@
             const w = card.querySelector('.w-input').value || '100';
             const hR = card.querySelector('.h-right-input').value || '100';
             const hL = card.querySelector('.h-left-input').value || hR;
-            dimsText = (hR === hL) ? `${w} × ${hR}` : `${w} × (ימין ${hR} / שמאל ${hL})`;
+            dimsText = (hR === hL) ? `${w} × ${hR}` : `${w} × ימין ${hR} / שמאל ${hL}`;
         } else if (type === 'pergola') {
             const w = card.querySelector('.w-input').value || '400';
             const d = card.querySelector('.h-input').value || '300';
@@ -3847,7 +3926,7 @@
         if (generalNotes) txt += `📌 הערות: ${generalNotes}\n`;
 
         txt += `\nסה"כ לפני מע"מ: ${document.getElementById('totalSub').innerText}\n`;
-        txt += `מע"מ (18%): ${document.getElementById('totalVat').innerText}\n`;
+        txt += `מע"מ 18%: ${document.getElementById('totalVat').innerText}\n`;
         txt += `*סה"כ לתשלום (כולל מע"מ): ${document.getElementById('totalFinal').innerText}*`;
 
         document.getElementById('previewText').value = txt;
@@ -3979,7 +4058,7 @@
         `;
 
         document.getElementById('printArea').innerHTML = htmlContent;
-        document.getElementById('printModalTitle').innerText = "תצוגת הצעת מחיר (מוכן להדפסה / PDF)";
+        document.getElementById('printModalTitle').innerText = "תצוגת הצעת מחיר";
         document.getElementById('printPreviewBody').innerHTML = htmlContent;
         document.getElementById('printPreviewModal').style.display = 'flex';
     }
@@ -4078,10 +4157,10 @@
         }
         const t = rawLabel.toLowerCase();
         if (/שמנת|1013|9001|קרם|פנינה|cream/.test(t)) {
-            return buildPaletteFromHex('#eae3ce', rawLabel || 'לבן שמנת (1013)');
+            return buildPaletteFromHex('#eae3ce', rawLabel || 'לבן שמנת');
         }
         if (/לבן|9016|9010|white/.test(t)) {
-            return buildPaletteFromHex('#f1f5f9', rawLabel || 'לבן קלאסי (9016)');
+            return buildPaletteFromHex('#f1f5f9', rawLabel || 'לבן קלאסי');
         }
         if (/אלון|עץ בהיר|oak/.test(t)) {
             return buildPaletteFromHex('#b07840', rawLabel || 'דמוי עץ אלון');
@@ -4093,16 +4172,16 @@
             return buildPaletteFromHex('#4f3826', rawLabel || 'ברונזה / חום');
         }
         if (/כסוף|9006|9007|אנודייז|טבעי|אפור בהיר|7035|7040|silver/.test(t)) {
-            return buildPaletteFromHex('#a8b4c2', rawLabel || 'כסוף / אפור בהיר (9006)');
+            return buildPaletteFromHex('#a8b4c2', rawLabel || 'כסוף / אפור בהיר');
         }
         if (/זהב|שמפניה|gold/.test(t)) {
             return buildPaletteFromHex('#b7903c', rawLabel || 'זהב / שמפניה');
         }
         if (/ירוק|6005|אקליפטוס|green/.test(t)) {
-            return buildPaletteFromHex('#2d523c', rawLabel || 'ירוק (6005)');
+            return buildPaletteFromHex('#2d523c', rawLabel || 'ירוק');
         }
         if (/כחול|5010|5002|תכלת|blue/.test(t)) {
-            return buildPaletteFromHex('#1e4e79', rawLabel || 'כחול (5010)');
+            return buildPaletteFromHex('#1e4e79', rawLabel || 'כחול');
         }
         if (/אדום|בורדו|3005|red/.test(t)) {
             return buildPaletteFromHex('#6e1e26', rawLabel || 'בורדו / אדום');
@@ -4111,13 +4190,13 @@
             return buildPaletteFromHex('#c4b79c', rawLabel || 'אבן / חול');
         }
         if (/גרפיט|אנתרציט|7016|7024|אפור כהה/.test(t)) {
-            return buildPaletteFromHex('#3d4550', rawLabel || 'אפור גרפיט (7024)');
+            return buildPaletteFromHex('#3d4550', rawLabel || 'אפור גרפיט');
         }
         if (/שחור|9005|איירון|פחם|black/.test(t)) {
-            return buildPaletteFromHex('#1e2226', rawLabel || 'שחור מט (9005)');
+            return buildPaletteFromHex('#1e2226', rawLabel || 'שחור מט');
         }
         // ברירת מחדל כשלא נבחר כלום: שחור מט יוקרתי (9005)
-        return buildPaletteFromHex('#1e2226', rawLabel || 'שחור מט (9005)');
+        return buildPaletteFromHex('#1e2226', rawLabel || 'שחור מט');
     }
 
     function syncCardColorSwatchHighlight(card) {
@@ -4450,7 +4529,8 @@
             h = Math.max(hRight, hLeft, 20);
         } else if (type === 'shower') {
             h = parseFloat(card.querySelector('.h-input').value) || 190;
-            if (card.querySelector('.shower-config').value === 'front') {
+            const shConfTmp = card.querySelector('.shower-config').value;
+            if (shConfTmp === 'front' || shConfTmp === 'sliding') {
                 w = parseFloat(card.querySelector('.w-input').value) || 120;
             } else {
                 wRight = parseFloat(card.querySelector('.w-right-input').value) || 80;
@@ -4552,7 +4632,7 @@
                 }
                 c.fillStyle = isRealistic ? pal.textOnMain : "#1a202c";
                 c.font = "bold 15px Rubik, Arial";
-                c.fillText(`ארגז חיצוני מעל הפתח (${monoH} ס"מ)`, startX + dw / 2, boxY + extBoxPxH / 2 + 5);
+                c.fillText(`ארגז חיצוני ${monoH} ס"מ`, startX + dw / 2, boxY + extBoxPxH / 2 + 5);
                 c.restore();
                 drawVertDim(c, origStartX - 52, boxY, startY, `ארגז חיצוני: ${monoH}`, 'left', '#2b6cb0');
             } else {
@@ -4578,7 +4658,7 @@
                 }
                 c.fillStyle = isRealistic ? pal.textOnMain : "#2d3748";
                 c.font = "bold 16px Rubik, Arial";
-                c.fillText(`ארגז ${monoBoxType} (${monoH} ס"מ)`, startX + dw / 2, startY + boxPxH / 2 + 6);
+                c.fillText(`ארגז ${monoBoxType} ${monoH} ס"מ`, startX + dw / 2, startY + boxPxH / 2 + 6);
                 c.restore();
                 drawVertDim(c, origStartX - 48, startY, startY + boxPxH, `ארגז: ${monoH}`, 'left', '#4a5568');
                 startY += boxPxH;
@@ -4599,7 +4679,8 @@
             c.strokeStyle = frameColor;
             c.lineWidth = isRealistic ? 5.5 : 3.5;
 
-            if (conf === 'front') {
+            const shCutouts = getShowerCutoutsFromCard(card);
+            if (conf === 'front' || conf === 'sliding') {
                 c.strokeRect(startX, startY, dw, dh);
                 const layout = card.querySelector('.shower-layout-type').value;
                 if (layout === '1wing') {
@@ -4668,6 +4749,7 @@
                     c.beginPath(); c.moveTo(startX, startY + dh); c.lineTo(startX + dw, startY + dh); c.stroke();
                     c.restore();
                 }
+                drawShowerCutoutsOverlay(c, startX, startY, dw, dh, w, h, shCutouts, frameColor);
                 drawHorizDim(c, startX, startX + dw, origStartY + origDh + 45, `${w} ס"מ`);
                 drawVertDim(c, startX + dw + 50, origStartY, origStartY + origDh, `${h} ס"מ`, 'right');
             } else {
@@ -4692,6 +4774,7 @@
                     c.beginPath(); c.moveTo(startX, startY + 16); c.lineTo(startX + dw, startY + 16); c.stroke();
                     c.restore();
                 }
+                drawShowerCutoutsOverlay(c, startX, startY, dw, dh, totalW, h, shCutouts, frameColor);
                 drawHorizDim(c, startX, startX + pxL, origStartY + origDh + 45, `שמאל: ${wLeft}`);
                 drawHorizDim(c, rightX, rightX + pxR, origStartY + origDh + 45, `ימין: ${wRight}`);
                 drawVertDim(c, startX + dw + 50, origStartY, origStartY + origDh, `${h} ס"מ`, 'right');
@@ -4781,7 +4864,7 @@
                 fillRealisticGlass(c, startX, startY, leftPx, dh, glassFinish);
                 draw3DFrameRect(c, startX, startY, leftPx, dh, 8, pal, isRealistic);
                 c.fillStyle = "#1a202c"; c.font = "bold 15px Rubik, Arial";
-                c.fillText(`קבוע (${fixLeftCm})`, startX + leftPx / 2, startY + dh / 2 + 5);
+                c.fillText(`קבוע ${fixLeftCm}`, startX + leftPx / 2, startY + dh / 2 + 5);
                 startX += leftPx;
                 dw -= leftPx;
             }
@@ -4791,7 +4874,7 @@
                 fillRealisticGlass(c, rightX, startY, rightPx, dh, glassFinish);
                 draw3DFrameRect(c, rightX, startY, rightPx, dh, 8, pal, isRealistic);
                 c.fillStyle = "#1a202c"; c.font = "bold 15px Rubik, Arial";
-                c.fillText(`קבוע (${fixRightCm})`, rightX + rightPx / 2, startY + dh / 2 + 5);
+                c.fillText(`קבוע ${fixRightCm}`, rightX + rightPx / 2, startY + dh / 2 + 5);
                 dw -= rightPx;
             }
         }
@@ -4873,21 +4956,21 @@
                     const topPx = Math.min(dh * 0.28, (topCm / Math.max(h, 180)) * dh);
                     draw3DFrameRect(c, startX, startY, dw, topPx, 7, pal, isRealistic);
                     c.fillStyle = "#1a202c"; c.font = "bold 15px Rubik, Arial";
-                    c.fillText(`קבוע עליון (${topCm})`, startX + dw / 2, startY + topPx / 2 + 5);
+                    c.fillText(`קבוע עליון ${topCm}`, startX + dw / 2, startY + topPx / 2 + 5);
                     leafY += topPx; leafH -= topPx;
                 }
                 if (sideLeftCm > 0) {
                     const sideLPx = Math.min(leafW * 0.30, (sideLeftCm / Math.max(w, 100)) * dw);
                     draw3DFrameRect(c, leafX, leafY, sideLPx, leafH, 7, pal, isRealistic);
                     c.fillStyle = "#1a202c"; c.font = "bold 14px Rubik, Arial";
-                    c.fillText(`קבוע (${sideLeftCm})`, leafX + sideLPx / 2, leafY + leafH / 2);
+                    c.fillText(`קבוע ${sideLeftCm}`, leafX + sideLPx / 2, leafY + leafH / 2);
                     leafX += sideLPx; leafW -= sideLPx;
                 }
                 if (sideCm > 0) {
                     const sidePx = Math.min(leafW * 0.32, (sideCm / Math.max(w, 100)) * dw);
                     draw3DFrameRect(c, leafX + leafW - sidePx, leafY, sidePx, leafH, 7, pal, isRealistic);
                     c.fillStyle = "#1a202c"; c.font = "bold 14px Rubik, Arial";
-                    c.fillText(`קבוע (${sideCm})`, leafX + leafW - sidePx / 2, leafY + leafH / 2);
+                    c.fillText(`קבוע ${sideCm}`, leafX + leafW - sidePx / 2, leafY + leafH / 2);
                     leafW -= sidePx;
                 }
 
@@ -5029,7 +5112,7 @@
                 c.strokeRect(startX - 4, boxY, dw + 8, extBoxPxH);
                 c.fillStyle = isRealistic ? pal.textOnMain : "#1a202c";
                 c.font = "bold 15px Rubik, Arial";
-                c.fillText("ארגז חיצוני (מעל הפתח)", startX + dw / 2, boxY + extBoxPxH / 2 + 5);
+                c.fillText("ארגז חיצוני מעל הפתח", startX + dw / 2, boxY + extBoxPxH / 2 + 5);
                 c.restore();
                 drawVertDim(c, origStartX - 52, boxY, startY, "ארגז חיצוני", 'left', '#2b6cb0');
                 drawLouversInRect(c, startX + 6, startY + 6, dw - 12, dh - 12, pal, isRealistic);
@@ -5147,7 +5230,7 @@
         ctx.font = "bold 20px Rubik, Arial";
         ctx.textAlign = "center";
         const shapeBadge = hasCustomShape ? ' • צורנית' : '';
-        ctx.fillText(`מבט על - תוכנית גג (${fields} ${fields === 1 ? 'שדה' : 'שדות'}${shapeBadge})`, boxX + boxW / 2, boxY - 16);
+        ctx.fillText(`מבט על - ${fields} ${fields === 1 ? 'שדה' : 'שדות'}${shapeBadge}`, boxX + boxW / 2, boxY - 16);
 
         const maxWcm = Math.max(wBack, wFront);
         const maxDcm = Math.max(dRight, dLeft);
@@ -5406,7 +5489,7 @@
 
         if (geom.isCustomSides || backHasSegs) {
             const backDimY = backHasSegs ? (sy - 54) : (sy - 30);
-            drawHorizDim(ctx, blPx.x, brPx.x, backDimY, `אחורי (קיר): ${wBack} ס"מ`, '#2d3748');
+            drawHorizDim(ctx, blPx.x, brPx.x, backDimY, `אחורי: ${wBack} ס"מ`, '#2d3748');
         }
 
         const rightDimX = rightHasSegs ? (sx + dw + 68) : (sx + dw + 40);
@@ -5431,7 +5514,7 @@
         ctx.fillStyle = "#0d47a1";
         ctx.font = "bold 21px Rubik, Arial";
         ctx.textAlign = "center";
-        ctx.fillText(isStand ? `מבט חזית (${postsCnt} עמודים, ${fields} שדות)` : `מבט חזית / צד (תלויה, ${fields} שדות)`, boxX + boxW / 2, boxY - 16);
+        ctx.fillText(isStand ? `מבט חזית - ${postsCnt} עמודים, ${fields} שדות` : `מבט חזית / צד - תלויה, ${fields} שדות`, boxX + boxW / 2, boxY - 16);
 
         const maxW = boxW - 110;
         const maxH = boxH - 130;
@@ -5498,7 +5581,7 @@
             ctx.stroke();
             ctx.fillStyle = "#4a5568";
             ctx.font = "bold 17px Rubik, Arial";
-            ctx.fillText("תלויה ללא עמודים (מוטות מתיחה)", sx + dw / 2, sy + dh / 2);
+            ctx.fillText("תלויה ללא עמודים", sx + dw / 2, sy + dh / 2);
         }
 
         let topInfoParts = [];
@@ -5631,7 +5714,7 @@
 
         htmlContent += `</div></div>`;
         document.getElementById('printArea').innerHTML = htmlContent;
-        document.getElementById('printModalTitle').innerText = "תצוגת דף שרטוטים מרוכז (מוכן להדפסה / PDF)";
+        document.getElementById('printModalTitle').innerText = "תצוגת דף שרטוטים מרוכז";
         document.getElementById('printPreviewBody').innerHTML = htmlContent;
         document.getElementById('printPreviewModal').style.display = 'flex';
     }
@@ -5680,9 +5763,9 @@
 
     const STATUS_LABELS = {
         measure: { text: 'ממתין למידות סופיות', cls: 'status-measure' },
-        prod:    { text: 'בייצור (הוזמן חומר/זכוכית)', cls: 'status-prod' },
+        prod:    { text: 'בייצור', cls: 'status-prod' },
         ready:   { text: 'מוכן להתקנה', cls: 'status-ready' },
-        installed: { text: 'הותקן (ממתין לגמר חשבון)', cls: 'status-installed' },
+        installed: { text: 'הותקן', cls: 'status-installed' },
         done:    { text: 'הושלם ושולם', cls: 'status-done' }
     };
 
@@ -6032,9 +6115,9 @@
                             <label style="font-size:12px;">סטטוס ביצוע:</label>
                             <select onchange="updateJobQuickField('${j.id}', 'status', this.value)" style="padding:8px; font-size:13.5px; margin-bottom:0;">
                                 <option value="measure" ${j.status==='measure'?'selected':''}>ממתין למידות סופיות</option>
-                                <option value="prod" ${j.status==='prod'?'selected':''}>בייצור (הוזמן חומר/זכוכית)</option>
+                                <option value="prod" ${j.status==='prod'?'selected':''}>בייצור</option>
                                 <option value="ready" ${j.status==='ready'?'selected':''}>מוכן להתקנה</option>
-                                <option value="installed" ${j.status==='installed'?'selected':''}>הותקן (ממתין לגמר חשבון)</option>
+                                <option value="installed" ${j.status==='installed'?'selected':''}>הותקן</option>
                                 <option value="done" ${j.status==='done'?'selected':''}>הושלם ושולם</option>
                             </select>
                         </div>
@@ -6043,7 +6126,7 @@
                             <input type="date" value="${j.targetDate || ''}" onchange="updateJobQuickField('${j.id}', 'targetDate', this.value)" style="padding:8px; font-size:13.5px; margin-bottom:0;">
                         </div>
                         <div style="flex:1.3;">
-                            <label style="font-size:12px;">כתובת התקנה (ל-Waze):</label>
+                            <label style="font-size:12px;">כתובת התקנה:</label>
                             <input type="text" value="${(j.address || '').replace(/"/g, '&quot;')}" placeholder="הזן עיר ורחוב..." onchange="updateJobQuickField('${j.id}', 'address', this.value)" style="padding:8px; font-size:13.5px; margin-bottom:0;">
                         </div>
                     </div>
@@ -6118,7 +6201,7 @@
                 <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:8px;">${it.specs || ''}</div>
                 <div class="row">
                     <div>
-                        <label style="font-size:12px;">מידה סופית לייצור (ס"מ):</label>
+                        <label style="font-size:12px;">מידה סופית לייצור בס"מ:</label>
                         <input type="text" value="${(it.finalDims || '').replace(/"/g, '&quot;')}" placeholder="רוחב × גובה סופי לייצור" onchange="updateJobItemField(${idx}, 'finalDims', this.value)" style="padding:8px; font-size:13.5px; margin-bottom:0;">
                     </div>
                     <div>
@@ -6141,7 +6224,7 @@
 
         document.getElementById('wjdBody').innerHTML = `
             <div style="background:#ebf8ff; border:1px solid #90caf9; border-radius:12px; padding:12px; margin-bottom:14px;">
-                <div style="font-weight:700; color:var(--primary); margin-bottom:8px;">💳 מעקב גבייה ותשלומים מהלקוח (מסונכרן אוטומטית ליומן הכנסות)</div>
+                <div style="font-weight:700; color:var(--primary); margin-bottom:8px;">💳 מעקב גבייה ותשלומים מהלקוח</div>
                 <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; font-size:14.5px; background:#fff; padding:10px; border-radius:8px;">
                     <span><strong>סכום עסקה:</strong> ${total.toLocaleString('he-IL')} ₪</span>
                     <span style="color:#22543d;"><strong>שולם עד כה:</strong> ${paid.toLocaleString('he-IL')} ₪</span>
@@ -6149,13 +6232,13 @@
                 </div>
                 ${paymentsHtml}
                 <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; margin-bottom:8px;">
-                    <button type="button" class="btn-mini-action" style="background:#fff; color:var(--primary); border-color:#90caf9;" onclick="fillStagedPayment(${Math.round(total * 0.3)}, 'מקדמה (30%)')">⚡ מילוי מקדמה 30% (${Math.round(total * 0.3).toLocaleString('he-IL')} ₪)</button>
-                    <button type="button" class="btn-mini-action" style="background:#fff; color:var(--primary); border-color:#90caf9;" onclick="fillStagedPayment(${Math.round(total * 0.5)}, 'תשלום ביניים (50%)')">⚡ תשלום ביניים 50% (${Math.round(total * 0.5).toLocaleString('he-IL')} ₪)</button>
+                    <button type="button" class="btn-mini-action" style="background:#fff; color:var(--primary); border-color:#90caf9;" onclick="fillStagedPayment(${Math.round(total * 0.3)}, 'מקדמה 30%')">⚡ מילוי מקדמה 30% (${Math.round(total * 0.3).toLocaleString('he-IL')} ₪)</button>
+                    <button type="button" class="btn-mini-action" style="background:#fff; color:var(--primary); border-color:#90caf9;" onclick="fillStagedPayment(${Math.round(total * 0.5)}, 'תשלום ביניים 50%')">⚡ תשלום ביניים 50% (${Math.round(total * 0.5).toLocaleString('he-IL')} ₪)</button>
                     <button type="button" class="btn-mini-action" style="background:#fff; color:#22543d; border-color:#9ae6b4;" onclick="fillStagedPayment(${balance}, 'גמר חשבון')">⚡ יתרת גמר חשבון (${balance.toLocaleString('he-IL')} ₪)</button>
                     ${balance > 0 ? `<button type="button" class="btn-mini-action" style="background:var(--whatsapp); color:white; border-color:var(--whatsapp);" onclick="sendPaymentReminderWhatsapp('${job.id}')">💬 שלח תזכורת תשלום בוואטסאפ</button>` : ''}
                 </div>
                 <div class="row" style="margin-top:6px;">
-                    <div style="flex:0.9;"><label style="font-size:12px;">סכום שהתקבל (₪):</label><input type="number" id="newJobPayAmount" placeholder="${balance > 0 ? balance : 0}" style="padding:9px; margin-bottom:0;"></div>
+                    <div style="flex:0.9;"><label style="font-size:12px;">סכום שהתקבל ₪:</label><input type="number" id="newJobPayAmount" placeholder="${balance > 0 ? balance : 0}" style="padding:9px; margin-bottom:0;"></div>
                     <div style="flex:1;"><label style="font-size:12px;">תאריך תשלום:</label><input type="date" id="newJobPayDate" value="${todayIso}" style="padding:9px; margin-bottom:0;"></div>
                     <div style="flex:1;"><label style="font-size:12px;">אמצעי תשלום:</label>
                         <select id="newJobPayMethod" style="padding:9px; margin-bottom:0;">
@@ -6283,7 +6366,7 @@
                         <tr style="background:#0d47a1; color:white;">
                             <th style="padding:8px; border:1px solid #cbd5e0; width:6%;">#</th>
                             <th style="padding:8px; border:1px solid #cbd5e0;">מוצר ומפרט ביצוע</th>
-                            <th style="padding:8px; border:1px solid #cbd5e0; width:22%; text-align:center;">מידות סופיות לייצור (ס"מ)</th>
+                            <th style="padding:8px; border:1px solid #cbd5e0; width:22%; text-align:center;">מידות סופיות לייצור</th>
                             <th style="padding:8px; border:1px solid #cbd5e0; width:10%; text-align:center;">כמות</th>
                             ${includePrices ? `<th style="padding:8px; border:1px solid #cbd5e0; width:14%;">סה"כ</th>` : ''}
                         </tr>
@@ -6342,7 +6425,7 @@
             </div>
         `;
         document.getElementById('printArea').innerHTML = htmlContent;
-        document.getElementById('printModalTitle').innerText = "דוח יומן עבודה מרוכז (PDF)";
+        document.getElementById('printModalTitle').innerText = "דוח יומן עבודה מרוכז";
         document.getElementById('printPreviewBody').innerHTML = htmlContent;
         document.getElementById('printPreviewModal').style.display = 'flex';
     }
@@ -6572,7 +6655,7 @@
         link.href = URL.createObjectURL(blob);
         link.download = `Yehonatan_Finance_${new Date().toISOString().split('T')[0]}.csv`;
         link.click();
-        showToast("קובץ האקסל (CSV) הורד למכשיר");
+        showToast("קובץ האקסל הורד למכשיר");
     }
 
     function printFinanceReport() {
@@ -6620,7 +6703,7 @@
             </div>
         `;
         document.getElementById('printArea').innerHTML = htmlContent;
-        document.getElementById('printModalTitle').innerText = "דוח הוצאות והכנסות (PDF)";
+        document.getElementById('printModalTitle').innerText = "דוח הוצאות והכנסות";
         document.getElementById('printPreviewBody').innerHTML = htmlContent;
         document.getElementById('printPreviewModal').style.display = 'flex';
     }
@@ -6691,8 +6774,8 @@
         ["מבנה: ", "~E"], ["כנפיים", "~F"], ["צד לצד", "~G"], ["מפגש מרכזי", "~H"],
         ["תריס מונובלוק: ", "~I"], ["שלב אור", "~J"], ["מוקצף", "~K"], ["חשמלי", "~L"],
         ["קליל ", "~M"], ["טריפלקס ", "~N"], ["בידודית ", "~O"], ["מחוסמת ", "~P"],
-        ["שקוף (Clear)", "~Q"], ["חלבי (Matte)", "~R"], ["חלון הזזה", "~S"], ["חלון ציר (רגיל)", "~T"],
-        ["חלון קיפ (פתיחה עליונה)", "~U"], ["חלון דריי-קיפ (משולב)", "~V"], ["חלון קבוע (FIX)", "~W"],
+        ["שקוף", "~Q"], ["חלבי", "~R"], ["חלון הזזה", "~S"], ["חלון ציר", "~T"],
+        ["חלון קיפ", "~U"], ["חלון דריי-קיפ", "~V"], ["חלון קבוע", "~W"],
         ["לפי בחירה", "~X"], ["תוספות: ", "~Y"], ["התקנה: ", "~Z"],
         ["7000 קלאסי", "~0"], ["9000", "~1"], ["9200", "~2"], ["1700 בלגי", "~3"], ["2200 אופיס", "~4"],
         ["4500 קלאסי", "~5"], ["4300 בלגי", "~6"], ["5500 באוהאוס", "~7"], ["ארגז ", "~8"], ["הפעלה: ", "~9"]
@@ -6882,7 +6965,7 @@
                             <tr style="background:#0d47a1; color:white;">
                                 <th style="padding:8px; border:1px solid #cbd5e0;">#</th>
                                 <th style="padding:8px; border:1px solid #cbd5e0;">תיאור מוצר ומפרט</th>
-                                <th style="padding:8px; border:1px solid #cbd5e0; text-align:center;">מידות (ס"מ)</th>
+                                <th style="padding:8px; border:1px solid #cbd5e0; text-align:center;">מידות</th>
                                 <th style="padding:8px; border:1px solid #cbd5e0; text-align:center;">כמות</th>
                                 <th style="padding:8px; border:1px solid #cbd5e0;">מחיר יח'</th>
                                 <th style="padding:8px; border:1px solid #cbd5e0;">סה"כ</th>
@@ -6897,7 +6980,7 @@
                     ${install > 0 ? `<div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid #e2e8f0; font-size:14px;"><span>הובלה והתקנה:</span><span>${install.toLocaleString('he-IL')} ₪</span></div>` : ''}
                     ${discount > 0 ? `<div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid #e2e8f0; font-size:14px; color:#2f855a;"><span>הנחה:</span><span>-${discount.toLocaleString('he-IL')} ₪</span></div>` : ''}
                     <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid #e2e8f0; font-size:14px; font-weight:600;"><span>סה"כ לפני מע"מ:</span><span>${totalBeforeVat.toLocaleString('he-IL')} ₪</span></div>
-                    <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid #e2e8f0; font-size:14px;"><span>מע"מ (18%):</span><span>${vat.toLocaleString('he-IL')} ₪</span></div>
+                    <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid #e2e8f0; font-size:14px;"><span>מע"מ 18%:</span><span>${vat.toLocaleString('he-IL')} ₪</span></div>
                     <div style="display:flex; justify-content:space-between; padding:10px 0 0 0; margin-top:6px; border-top:2px solid #0d47a1; font-size:17px; font-weight:800; color:#0d47a1;"><span>סה"כ לתשלום:</span><span>${finalTotal.toLocaleString('he-IL')} ₪</span></div>
                 </div>
                 <div style="margin-top:28px; font-size:12px; color:#4a5568; border-top:1px solid #cbd5e0; padding-top:12px; line-height:1.7; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
@@ -7509,7 +7592,7 @@
             <div style="background:#ebf8ff; border:1px solid #90caf9; border-radius:12px; padding:12px;">
                 <div style="font-weight:700; color:var(--primary); margin-bottom:6px;">🛡️ תעודת אחריות ופרוטוקול מסירה ללקוח</div>
                 <p style="font-size:12.5px; color:#2d3748; margin:0 0 8px 0;">הפק מסמך PDF יוקרתי עם פירוט המוצרים שהותקנו ותעודת אחריות רשמית של יהונתן אלומיניום.</p>
-                <button type="button" class="btn-login" style="background:var(--primary); margin:0;" onclick="printWarrantyCertificate('${job.id}')">🖨️ הפק תעודת אחריות ומסירה (PDF)</button>
+                <button type="button" class="btn-login" style="background:var(--primary); margin:0;" onclick="printWarrantyCertificate('${job.id}')">🖨️ הפק תעודת אחריות ומסירה</button>
             </div>
         `;
         document.getElementById('jobCompletionModal').style.display = 'flex';
@@ -7567,7 +7650,7 @@
                         <tr style="background:#0d47a1; color:white;">
                             <th style="padding:8px; border:1px solid #cbd5e0; width:7%;">#</th>
                             <th style="padding:8px; border:1px solid #cbd5e0;">תיאור הפריט והמפרט</th>
-                            <th style="padding:8px; border:1px solid #cbd5e0; width:20%; text-align:center;">מידות (ס"מ)</th>
+                            <th style="padding:8px; border:1px solid #cbd5e0; width:20%; text-align:center;">מידות</th>
                             <th style="padding:8px; border:1px solid #cbd5e0; width:10%; text-align:center;">כמות</th>
                         </tr>
                     </thead>
@@ -7593,7 +7676,7 @@
         `;
         closeModal('jobCompletionModal');
         document.getElementById('printArea').innerHTML = htmlContent;
-        document.getElementById('printModalTitle').innerText = "תעודת אחריות ופרוטוקול מסירה (PDF)";
+        document.getElementById('printModalTitle').innerText = "תעודת אחריות ופרוטוקול מסירה";
         document.getElementById('printPreviewBody').innerHTML = htmlContent;
         document.getElementById('printPreviewModal').style.display = 'flex';
     }
@@ -7709,7 +7792,7 @@
             </div>
         `;
         document.getElementById('printArea').innerHTML = htmlContent;
-        document.getElementById('printModalTitle').innerText = "דוח חודשי חכם (PDF)";
+        document.getElementById('printModalTitle').innerText = "דוח חודשי חכם";
         document.getElementById('printPreviewBody').innerHTML = htmlContent;
         document.getElementById('printPreviewModal').style.display = 'flex';
     }
@@ -7867,7 +7950,7 @@
     const MAT_STATUS_LABELS = {
         not_ordered:     { text: 'טרם הוזמן חומר', bg: '#fff5f5', color: '#c53030', border: '#feb2b2' },
         ordered:         { text: 'הוזמן פרופיל מהספק', bg: '#ebf8ff', color: '#0d47a1', border: '#90caf9' },
-        paint:           { text: 'במצבעה (צביעת פרופילים)', bg: '#faf5ff', color: '#553c9a', border: '#d6bcfa' },
+        paint:           { text: 'במצבעה', bg: '#faf5ff', color: '#553c9a', border: '#d6bcfa' },
         glass_ordered:   { text: 'זכוכיות ותריסים הוזמנו', bg: '#fffaf0', color: '#c05621', border: '#fbd38d' },
         ready_warehouse: { text: 'הכל במחסן — מוכן להתקנה!', bg: '#f0fff4', color: '#22543d', border: '#9ae6b4' }
     };
@@ -7943,7 +8026,7 @@
                             <select onchange="updateJobSupplierField('${j.id}', 'matStatus', this.value)" style="padding:8px; font-size:13.5px; margin-bottom:0;">
                                 <option value="not_ordered" ${stKey==='not_ordered'?'selected':''}>טרם הוזמן חומר</option>
                                 <option value="ordered" ${stKey==='ordered'?'selected':''}>הוזמן פרופיל מהספק</option>
-                                <option value="paint" ${stKey==='paint'?'selected':''}>במצבעה (צביעה)</option>
+                                <option value="paint" ${stKey==='paint'?'selected':''}>במצבעה</option>
                                 <option value="glass_ordered" ${stKey==='glass_ordered'?'selected':''}>זכוכיות ותריסים הוזמנו</option>
                                 <option value="ready_warehouse" ${stKey==='ready_warehouse'?'selected':''}>הכל במחסן — מוכן להתקנה!</option>
                             </select>
@@ -7967,7 +8050,7 @@
                     </div>
 
                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                        <button type="button" class="btn-mini-action" style="background:var(--primary); color:white; border-color:var(--primary);" onclick="printSupplierOrderSheet('${j.id}')">📄 הפק דף ריכוז מפתחים לספק / לזגג (ללא מחירים)</button>
+                        <button type="button" class="btn-mini-action" style="background:var(--primary); color:white; border-color:var(--primary);" onclick="printSupplierOrderSheet('${j.id}')">📄 הפק דף ריכוז מפתחים לספק / לזגג</button>
                         <button type="button" class="btn-mini-action" onclick="openJobDetailModal('${j.id}')">📐 עדכן מידות סופיות לייצור</button>
                     </div>
                 </div>
@@ -8029,8 +8112,8 @@
                         <tr style="background:#0d47a1; color:white;">
                             <th style="padding:8px; border:1px solid #cbd5e0; width:6%;">#</th>
                             <th style="padding:8px; border:1px solid #cbd5e0; width:22%;">מוצר ומיקום</th>
-                            <th style="padding:8px; border:1px solid #cbd5e0;">מפרט מלא (פרופיל, גוון, זכוכית, תריס ורשת)</th>
-                            <th style="padding:8px; border:1px solid #cbd5e0; width:20%; text-align:center;">מידות סופיות (ס"מ)</th>
+                            <th style="padding:8px; border:1px solid #cbd5e0;">מפרט מלא</th>
+                            <th style="padding:8px; border:1px solid #cbd5e0; width:20%; text-align:center;">מידות סופיות</th>
                             <th style="padding:8px; border:1px solid #cbd5e0; width:9%; text-align:center;">כמות</th>
                         </tr>
                     </thead>
@@ -8039,7 +8122,7 @@
             </div>
         `;
         document.getElementById('printArea').innerHTML = htmlContent;
-        document.getElementById('printModalTitle').innerText = "דף ריכוז מפתחים לספק / זגג (ללא מחירים)";
+        document.getElementById('printModalTitle').innerText = "דף ריכוז מפתחים לספק / זגג";
         document.getElementById('printPreviewBody').innerHTML = htmlContent;
         document.getElementById('printPreviewModal').style.display = 'flex';
     }
@@ -8219,7 +8302,7 @@
             date: 'תאריך',
             qnum: 'מס׳ הצעה',
             col_desc: 'תיאור מוצר ומפרט מלא',
-            col_dims: 'מידות (ס"מ)',
+            col_dims: 'מידות',
             col_qty: 'כמות',
             col_unit: 'מחיר יח׳',
             col_total: 'סה"כ',
@@ -8319,9 +8402,9 @@
 
     const SPEC_TERMS_TRANSLATE = {
         en: [
-            ['חלון הזזה', 'Sliding Window'], ['חלון כיס (Pocket)', 'Pocket Window'], ['חלון ציר (רגיל)', 'Casement Window'],
-            ['חלון קיפ (פתיחה עליונה)', 'Awning/Hopper Window'], ['חלון דריי-קיפ (משולב)', 'Tilt & Turn Window'],
-            ['חלון קבוע (FIX)', 'Fixed Window (FIX)'], ['ויטרינה קבועה (Showcase)', 'Fixed Showcase Window'],
+            ['חלון הזזה', 'Sliding Window'], ['חלון כיס', 'Pocket Window'], ['חלון ציר', 'Casement Window'],
+            ['חלון קיפ', 'Awning/Hopper Window'], ['חלון דריי-קיפ', 'Tilt & Turn Window'],
+            ['חלון קבוע', 'Fixed Window'], ['ויטרינה קבועה', 'Fixed Showcase Window'],
             ['דלתות כניסה / לובי', 'Entrance / Lobby Door'], ['תריסים', 'Roller Shutters'], ['רשתות', 'Insect Screens'],
             ['פרגולות', 'Aluminum Pergola'], ['גדרות', 'Aluminum Fence / Gate'], ['מקלחונים', 'Shower Enclosure'],
             ['פרופיל:', 'Profile:'], ['גוון:', 'Color:'], ['זכוכית:', 'Glass:'], ['כיוון פתיחה:', 'Opening Direction:'],
@@ -8332,9 +8415,9 @@
             ['טריפלקס', 'Triplex'], ['בידודית', 'Insulated'], ['מחוסמת', 'Tempered'], ['שקוף', 'Clear'], ['חלבי', 'Frosted/Matte']
         ],
         ar: [
-            ['חלון הזזה', 'شباك سحاب (إزاحة)'], ['חלון כיס (Pocket)', 'شباك جيب (Pocket)'], ['חלון ציר (רגיל)', 'شباك مفصلي'],
-            ['חלון קיפ (פתיחה עליונה)', 'شباك قلاب (كيب)'], ['חלון דריי-קיפ (משולב)', 'شباك دراي-كيب مزدوج'],
-            ['חלון קבוע (FIX)', 'شباك ثابت (FIX)'], ['ויטרינה קבועה (Showcase)', 'واجهة زجاجية ثابتة'],
+            ['חלון הזזה', 'شباك سحاب'], ['חלון כיס', 'شباك جيب'], ['חלון ציר', 'شباك مفصلي'],
+            ['חלון קיפ', 'شباك قلاب'], ['חלון דריי-קיפ', 'شباك دراي-كيب مزدوج'],
+            ['חלון קבוע', 'شباك ثابت'], ['ויטרינה קבועה', 'واجهة زجاجية ثابتة'],
             ['דלתות כניסה / לובי', 'باب مدخل / لوبي'], ['תריסים', 'تريسات (أباجورات)'], ['רשתות', 'شبك حماية (مناخل)'],
             ['פרגולות', 'برجولات ألومنيوم'], ['גדרות', 'أسوار وبوابات ألومنيوم'], ['מקלחונים', 'كابينة استحمام'],
             ['פרופיל:', 'بروفيل:'], ['גוון:', 'اللون:'], ['זכוכית:', 'الزجاج:'], ['כיוון פתיחה:', 'اتجاه الفتح:'],
@@ -8343,9 +8426,9 @@
             ['קליל', 'كليل'], ['טריפלקס', 'تريبلكس'], ['בידודית', 'عازل مزدوج'], ['מחוסמת', 'سيكوريت مقسى']
         ],
         ru: [
-            ['חלון הזזה', 'Раздвижное окно'], ['חלון כיס (Pocket)', 'Окно в карман (Pocket)'], ['חלון ציר (רגיל)', 'Распашное окно'],
-            ['חלון קיפ (פתיחה עליונה)', 'Откидное окно (Кип)'], ['חלון דריי-קיפ (משולב)', 'Поворотно-откидное окно (Драй-Кип)'],
-            ['חלון קבוע (FIX)', 'Глухое окно (FIX)'], ['ויטרינה קבועה (Showcase)', 'Витринное окно'],
+            ['חלון הזזה', 'Раздвижное окно'], ['חלון כיס', 'Окно в карман'], ['חלון ציר', 'Распашное окно'],
+            ['חלון קיפ', 'Откидное окно'], ['חלון דריי-קיפ', 'Поворотно-откидное окно'],
+            ['חלון קבוע', 'Глухое окно'], ['ויטרינה קבועה', 'Витринное окно'],
             ['דלתות כניסה / לובי', 'Входная алюминиевая дверь'], ['תריסים', 'Роллеты / Жалюзи'], ['רשתות', 'Москитные сетки'],
             ['פרגולות', 'Алюминиевая пергола'], ['גדרות', 'Алюминиевый забор / Ворота'], ['מקלחונים', 'Душевая кабина'],
             ['פרופיל:', 'Профиль:'], ['גוון:', 'Цвет:'], ['זכוכית:', 'Стекло:'], ['כיוון פתיחה:', 'Открывание:'],
@@ -8437,7 +8520,120 @@
     }
 
 
-    // --- עזרי מערכת פרגולה צורנית (4 צלעות + פינויים) ---
+
+    // --- עזרי פינוי מדורג בזכוכית קבועה למקלחון ---
+    function addShowerCutoutRow(card, data = null) {
+        if (!card) return;
+        const list = card.querySelector('.shower-cutouts-list');
+        if (!list) return;
+        const pos = (data && data.pos) ? data.pos : 'bottom_right';
+        const fixedW = (data && data.fixedW !== undefined && data.fixedW !== '') ? data.fixedW : '';
+        const width = (data && data.width !== undefined && data.width !== '') ? data.width : '25';
+        const height = (data && data.height !== undefined && data.height !== '') ? data.height : '110';
+
+        const row = document.createElement('div');
+        row.className = 'shower-cutout-row';
+        row.style.cssText = 'background:white; border:1px solid #cbd5e0; border-radius:8px; padding:8px; margin-top:8px;';
+        row.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-size:12.5px; font-weight:700; color:#c53030;">✂️ פינוי בזכוכית קבועה</span>
+                <button type="button" style="background:#fff5f5; color:#c53030; border:1px solid #feb2b2; border-radius:6px; padding:2px 8px; font-size:12px; font-weight:700; cursor:pointer;" onclick="this.closest('.shower-cutout-row').remove(); refreshLiveSketchIfOpen(this.closest('.card')); scheduleLiveWorkingQuoteAutoSave();">✖ הסר</button>
+            </div>
+            <div class="row" style="margin-bottom:4px;">
+                <div>
+                    <label style="font-size:11.5px;">מיקום הפינוי</label>
+                    <select class="sh-cut-pos" style="padding:7px; font-size:13px; margin-bottom:0;" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
+                        <option value="bottom_right" ${pos==='bottom_right'?'selected':''}>פינה תחתונה ימין</option>
+                        <option value="bottom_left" ${pos==='bottom_left'?'selected':''}>פינה תחתונה שמאל</option>
+                        <option value="top_right" ${pos==='top_right'?'selected':''}>פינה עליונה ימין</option>
+                        <option value="top_left" ${pos==='top_left'?'selected':''}>פינה עליונה שמאל</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size:11.5px;">רוחב קבוע בס"מ</label>
+                    <input type="number" class="sh-cut-fixw" value="${fixedW}" min="0" placeholder="אופציונלי" style="padding:7px; font-size:13px; margin-bottom:0;" oninput="refreshLiveSketchIfOpen(this.closest('.card'))">
+                </div>
+            </div>
+            <div class="row" style="margin-bottom:0;">
+                <div>
+                    <label style="font-size:11.5px;">רוחב פינוי בס"מ</label>
+                    <input type="number" class="sh-cut-w" value="${width}" min="5" style="padding:7px; font-size:13px; margin-bottom:0;" oninput="refreshLiveSketchIfOpen(this.closest('.card'))">
+                </div>
+                <div>
+                    <label style="font-size:11.5px;">גובה פינוי בס"מ</label>
+                    <input type="number" class="sh-cut-h" value="${height}" min="5" style="padding:7px; font-size:13px; margin-bottom:0;" oninput="refreshLiveSketchIfOpen(this.closest('.card'))">
+                </div>
+            </div>
+        `;
+        list.appendChild(row);
+        refreshLiveSketchIfOpen(card);
+        scheduleLiveWorkingQuoteAutoSave();
+    }
+
+    function getShowerCutoutsFromCard(card) {
+        const res = [];
+        if (!card) return res;
+        card.querySelectorAll('.shower-cutout-row').forEach(r => {
+            const pos = r.querySelector('.sh-cut-pos') ? r.querySelector('.sh-cut-pos').value : 'bottom_right';
+            const fixedW = parseFloat(r.querySelector('.sh-cut-fixw') ? r.querySelector('.sh-cut-fixw').value : '0') || 0;
+            const width = parseFloat(r.querySelector('.sh-cut-w') ? r.querySelector('.sh-cut-w').value : '0') || 0;
+            const height = parseFloat(r.querySelector('.sh-cut-h') ? r.querySelector('.sh-cut-h').value : '0') || 0;
+            if (width > 0 && height > 0) {
+                res.push({ pos, fixedW, width, height });
+            }
+        });
+        return res;
+    }
+
+    function drawShowerCutoutsOverlay(c, sx, sy, dw, dh, totalWcm, totalHcm, cutouts, frameColor) {
+        if (!Array.isArray(cutouts) || !cutouts.length) return;
+        cutouts.forEach(ct => {
+            const cwPx = Math.max(36, Math.min(dw * 0.45, (ct.width / Math.max(20, totalWcm)) * dw));
+            const chPx = Math.max(36, Math.min(dh * 0.78, (ct.height / Math.max(20, totalHcm)) * dh));
+            let cx = sx, cy = sy;
+            if (ct.pos === 'bottom_right') { cx = sx + dw - cwPx; cy = sy + dh - chPx; }
+            else if (ct.pos === 'bottom_left') { cx = sx; cy = sy + dh - chPx; }
+            else if (ct.pos === 'top_right') { cx = sx + dw - cwPx; cy = sy; }
+            else if (ct.pos === 'top_left') { cx = sx; cy = sy; }
+
+            c.save();
+            // Clear cutout area to white background so glass steps cleanly over it
+            c.fillStyle = "#ffffff";
+            c.fillRect(cx - 2, cy - 2, cwPx + 4, chPx + 4);
+            // Soft hatched/tinted cutout marker
+            c.fillStyle = "rgba(229, 62, 62, 0.08)";
+            c.fillRect(cx, cy, cwPx, chPx);
+            c.setLineDash([6, 4]);
+            c.strokeStyle = "#e53e3e";
+            c.lineWidth = 2;
+            c.strokeRect(cx, cy, cwPx, chPx);
+            c.setLineDash([]);
+
+            // Solid stepped glass edge along the interior of the cutout
+            c.strokeStyle = frameColor || "#2d3748";
+            c.lineWidth = 4;
+            c.beginPath();
+            if (ct.pos === 'bottom_right') {
+                c.moveTo(cx, cy + chPx); c.lineTo(cx, cy); c.lineTo(cx + cwPx, cy);
+            } else if (ct.pos === 'bottom_left') {
+                c.moveTo(cx, cy); c.lineTo(cx + cwPx, cy); c.lineTo(cx + cwPx, cy + chPx);
+            } else if (ct.pos === 'top_right') {
+                c.moveTo(cx, cy); c.lineTo(cx, cy + chPx); c.lineTo(cx + cwPx, cy + chPx);
+            } else {
+                c.moveTo(cx, cy + chPx); c.lineTo(cx + cwPx, cy + chPx); c.lineTo(cx + cwPx, cy);
+            }
+            c.stroke();
+
+            c.fillStyle = "#c53030";
+            c.font = "bold 13px Rubik, Arial";
+            c.textAlign = "center";
+            c.fillText("פינוי", cx + cwPx / 2, cy + chPx / 2 - 4);
+            c.fillText(`${ct.width}×${ct.height}`, cx + cwPx / 2, cy + chPx / 2 + 13);
+            c.restore();
+        });
+    }
+
+    // --- עזרי מערכת פרגולה צורנית ---
     function togglePergolaFourSides(btn) {
         const card = btn.closest('.card');
         if (!card) return;
@@ -8468,24 +8664,24 @@
                 <div>
                     <label style="font-size:11.5px;">על איזו צלע הפינוי?</label>
                     <select class="prg-cut-edge" style="padding:7px; font-size:13px; margin-bottom:0;" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
-                        <option value="back" ${edge==='back'?'selected':''}>קורה אחורית (קיר)</option>
-                        <option value="front" ${edge==='front'?'selected':''}>חזית (קדמי)</option>
+                        <option value="back" ${edge==='back'?'selected':''}>קורה אחורית</option>
+                        <option value="front" ${edge==='front'?'selected':''}>חזית</option>
                         <option value="right" ${edge==='right'?'selected':''}>צד ימין</option>
                         <option value="left" ${edge==='left'?'selected':''}>צד שמאל</option>
                     </select>
                 </div>
                 <div>
-                    <label style="font-size:11.5px;">מרחק מהפינה (0=בפינה)</label>
+                    <label style="font-size:11.5px;">מרחק מהפינה בס"מ</label>
                     <input type="number" class="prg-cut-offset" value="${offset}" min="0" style="padding:7px; font-size:13px; margin-bottom:0;" oninput="refreshLiveSketchIfOpen(this.closest('.card'))">
                 </div>
             </div>
             <div class="row" style="margin-bottom:0;">
                 <div>
-                    <label style="font-size:11.5px;">רוחב פינוי (ס"מ)</label>
+                    <label style="font-size:11.5px;">רוחב פינוי בס"מ</label>
                     <input type="number" class="prg-cut-width" value="${width}" min="5" style="padding:7px; font-size:13px; margin-bottom:0;" oninput="refreshLiveSketchIfOpen(this.closest('.card'))">
                 </div>
                 <div>
-                    <label style="font-size:11.5px;">עומק פינוי (ס"מ)</label>
+                    <label style="font-size:11.5px;">עומק פינוי בס"מ</label>
                     <input type="number" class="prg-cut-depth" value="${depth}" min="5" style="padding:7px; font-size:13px; margin-bottom:0;" oninput="refreshLiveSketchIfOpen(this.closest('.card'))">
                 </div>
             </div>
