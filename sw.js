@@ -1,9 +1,8 @@
-const CACHE_NAME = "yehonatan-alum-v1";
+const CACHE_NAME = "yehonatan-aluminum-v2";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./icon.png",
   "./icon-192.png",
   "./icon-512.png"
 ];
@@ -11,28 +10,64 @@ const ASSETS = [
 self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS).catch(() => {}))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
   );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.map((k) => (k !== CACHE_NAME ? caches.delete(k) : null)))
+      Promise.all(
+        keys.map((key) => {
+          if (key !== CACHE_NAME) {
+            return caches.delete(key);
+          }
+        })
+      )
     ).then(() => self.clients.claim())
   );
 });
 
-// אסטרטגיית Network-First: תמיד טוען את הגרסה החדשה ביותר מ-GitHub כשיש אינטרנט, ומשתמש במטמון רק כשאין קליטה
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
+// Strict Network-First (bypassing HTTP disk cache) for app shell & HTML so updates load automatically
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const reqUrl = new URL(event.request.url);
+  const isSameOrigin = reqUrl.origin === self.location.origin;
+  const isNavOrDoc = event.request.mode === "navigate" ||
+    reqUrl.pathname.endsWith("/") ||
+    reqUrl.pathname.endsWith(".html") ||
+    reqUrl.pathname.endsWith(".json");
+
+  if (isSameOrigin && isNavOrDoc) {
+    event.respondWith(
+      fetch(event.request, { cache: "no-store" })
+        .then((response) => {
+          if (response && response.ok) {
+            const cloned = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, cloned)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request).then((res) => res || caches.match("./index.html")))
+    );
+    return;
+  }
+
   event.respondWith(
     fetch(event.request)
-      .then((networkResponse) => {
-        const clone = networkResponse.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
-        return networkResponse;
+      .then((response) => {
+        if (response && response.ok && isSameOrigin) {
+          const cloned = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, cloned)).catch(() => {});
+        }
+        return response;
       })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match("./index.html")))
+      .catch(() => caches.match(event.request))
   );
 });
