@@ -1103,6 +1103,9 @@
         <button type="button" class="drawer-nav-item" id="navBtnMonthly" onclick="switchAppTab('monthly')">
             <span>📊 דוח חודשי ורווחיות</span>
         </button>
+        <button type="button" class="drawer-nav-item" id="navBtnBroadcast" onclick="switchAppTab('broadcast')">
+            <span>📢 הודעה קולקטיבית בוואטסאפ</span>
+        </button>
         <button type="button" class="drawer-nav-item" id="navBtnSettings" onclick="switchAppTab('settings')">
             <span>⚙️ הגדרות וגיבוי נתונים</span>
         </button>
@@ -1504,6 +1507,47 @@
     </div>
 </div>
 
+<div id="tabScreen-broadcast" class="app-tab-screen">
+    <div class="tab-screen-card">
+        <div class="tab-screen-header">
+            <h2>📢 הודעה קולקטיבית בוואטסאפ</h2>
+            <button type="button" class="btn-mini-action" style="background:#e2e8f0;" onclick="switchAppTab('home')">🏠 מסך ראשי</button>
+        </div>
+
+        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:14px;">
+            <label style="font-weight:700; color:var(--primary); margin-bottom:6px; display:block;">✍️ נוסח ההודעה ללקוחות:</label>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                <button type="button" class="btn-mini-action" style="background:white;" onclick="insertBroadcastNameToken()">➕ הוסף שם לקוח</button>
+                <button type="button" class="btn-mini-action" style="background:white;" onclick="applyBroadcastTemplate('holiday')">🎉 ברכת חג</button>
+                <button type="button" class="btn-mini-action" style="background:white;" onclick="applyBroadcastTemplate('promo')">✨ עדכון / מבצע</button>
+                <button type="button" class="btn-mini-action" style="background:white;" onclick="applyBroadcastTemplate('check')">🛠️ בדיקת שירות</button>
+            </div>
+            <textarea id="broadcastMessageInput" rows="4" placeholder="שלום {שם}, ..." style="width:100%; font-size:14px; line-height:1.5; margin-bottom:8px;"></textarea>
+            <div class="row" style="margin-bottom:0;">
+                <button type="button" class="btn-login" style="background:#2c5282; margin:0; flex:1;" onclick="copyBroadcastMessageToClipboard()">📋 העתק הודעה לרשימת תפוצה</button>
+                <button type="button" class="btn-login" style="background:#edf2f7; color:#2d3748; margin:0; flex:0.8;" onclick="resetBroadcastSentMarks()">🔄 אפס סימוני נשלח</button>
+            </div>
+        </div>
+
+        <div style="background:#f0fff4; border:1px solid #9ae6b4; border-radius:12px; padding:12px; margin-bottom:14px;">
+            <div style="font-weight:700; color:#22543d; margin-bottom:8px;">➕ הוספת איש קשר נוסף לרשימה</div>
+            <div class="row" style="margin-bottom:0;">
+                <div><input type="text" id="bcManualName" placeholder="שם איש הקשר" style="margin-bottom:0;"></div>
+                <div><input type="tel" id="bcManualPhone" placeholder="050-0000000" dir="ltr" style="text-align:right; margin-bottom:0;"></div>
+                <div style="flex:0.6;"><button type="button" class="btn-login" style="background:var(--success); margin:0; padding:10px;" onclick="addManualBroadcastContact()">הוסף</button></div>
+            </div>
+        </div>
+
+        <div class="tab-pills" style="margin-bottom:10px;">
+            <button type="button" class="tab-pill active" id="bcFilterAll" onclick="setBroadcastFilter('all')">כל הלקוחות</button>
+            <button type="button" class="tab-pill" id="bcFilterJobs" onclick="setBroadcastFilter('jobs')">לקוחות מיומן העבודה</button>
+            <button type="button" class="tab-pill" id="bcFilterArchive" onclick="setBroadcastFilter('archive')">הצעות בארכיון</button>
+        </div>
+
+        <div id="broadcastContactsContainer"></div>
+    </div>
+</div>
+
 <div id="tabScreen-settings" class="app-tab-screen">
     <div class="tab-screen-card">
         <div class="tab-screen-header">
@@ -1596,6 +1640,12 @@
                         <option value="5">אחרי 5 ימים</option>
                     </select>
                 </div>
+            </div>
+            <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
+                <label class="checkbox-row" style="margin:0;">
+                    <input type="checkbox" id="settingsEngBodyguard" checked onchange="saveEngBodyguardSetting(this.checked)">
+                    <span>🛡️ שומר ראש הנדסי - הערות בטיחות עדינות על מידות ופרופילים</span>
+                </label>
             </div>
         </div>
 
@@ -2054,12 +2104,7 @@
             } else if (isAutoRefreshUnlock) {
                 restoreLiveWorkingQuoteOnRefresh();
             } else {
-                const liveRaw = safeGetStorage('myAlumLiveWorkingState');
-                if (liveRaw) {
-                    restoreLiveWorkingQuoteOnRefresh();
-                } else {
-                    calculateAll(false);
-                }
+                handleSmartSessionStartupQuote();
             }
             updateWorkLogBadge();
         if (typeof updateSuppliersBadge === 'function') updateSuppliersBadge();
@@ -2246,6 +2291,7 @@
             slMeeting: getVal('.sl-meeting', 'side'),
             slDiv: getVal('.sl-div', 'none'),
             cbSlatBlind: getChk('.cb-slat-blind'),
+            slatProfile: getVal('.slat-profile', 'שלב 8'),
             cbNet: getChk('.cb-net'),
             cbMonoblock: getChk('.cb-monoblock'),
             monoH: getVal('.mono-h', '28'),
@@ -2375,6 +2421,9 @@
         setVal('.sl-meeting', d.slMeeting);
         setVal('.sl-div', d.slDiv);
         setChk('.cb-slat-blind', d.cbSlatBlind);
+        setVal('.slat-profile', d.slatProfile || 'שלב 8');
+        const slatWrap = card.querySelector('.slat-profile-wrap');
+        if (slatWrap && d.cbSlatBlind) slatWrap.style.display = 'block';
         setChk('.cb-net', d.cbNet);
         setChk('.cb-monoblock', d.cbMonoblock);
         const cbMono = card.querySelector('.cb-monoblock');
@@ -2518,7 +2567,14 @@
 
     function saveDraft() {
         const data = archiveQuoteSilently();
-        showToast(`ההצעה נשמרה בהצלחה (הצעה מס' ${data.qNum})`);
+        showToast(`ההצעה מס' ${data.qNum} נשמרה בארכיון בהצלחה`);
+        setTimeout(() => {
+            if (confirm(`הצעה מס' ${data.qNum} נשמרה בארכיון.\nלפתוח עכשיו דף חדש ונקי להצעה הבאה?`)) {
+                resetQuoteScreenAfterAction(true);
+                const nextNum = document.getElementById('quoteNumber').value;
+                showToast(`נפתח דף נקי להצעה מס' ${nextNum}`);
+            }
+        }, 120);
     }
 
     function loadQuoteDataObject(data) {
@@ -2895,7 +2951,8 @@
                      </div>
                 </div>
 
-                <label>הערה למוצר:</label>
+                <div class="eng-bodyguard-box" style="display:none; background:#fffbeb; border:1px solid #f6e05e; color:#744210; border-radius:10px; padding:8px 10px; margin:8px 0; font-size:12.5px; line-height:1.45;"></div>
+            <label>הערה למוצר:</label>
                 <input type="text" class="item-notes" placeholder="הזן הערה למוצר">
 
                 <div class="row">
@@ -3168,7 +3225,17 @@
             <label>חלוקה דקורטיבית בכנף:</label>
             <select class="sl-div" onchange="refreshLiveSketchIfOpen(this.closest('.card'))"><option value="none">ללא חלוקה</option><option value="strips">פסים אופקיים</option><option value="grid">חלוקה בלגית</option></select>
             <div style="margin-top:8px; border-top:1px solid #cbd5e0; padding-top:8px;">
-                <label class="checkbox-row"><input type="checkbox" class="cb-slat-blind" onchange="refreshLiveSketchIfOpen(this.closest('.card'))"> <span>תריס שלבים הזזה</span></label>
+                <label class="checkbox-row"><input type="checkbox" class="cb-slat-blind" onchange="toggleSlatProfileWrap(this); refreshLiveSketchIfOpen(this.closest('.card'))"> <span>תריס שלבים הזזה</span></label>
+                <div class="slat-profile-wrap" style="display:none; margin-bottom:8px; padding-right:24px;">
+                    <label style="font-size:12px;">פרופיל תריס שלבים:</label>
+                    <select class="slat-profile" onchange="refreshLiveSketchIfOpen(this.closest('.card'))" style="padding:8px; font-size:13.5px; margin-bottom:0;">
+                        <option value="שלב 8">שלב 8</option>
+                        <option value="שלב 11">שלב 11</option>
+                        <option value="שלב אור">שלב אור</option>
+                        <option value="שלב אור משוך">שלב אור משוך</option>
+                        <option value="שלב מוקצף">שלב מוקצף</option>
+                    </select>
+                </div>
                 <label class="checkbox-row"><input type="checkbox" class="cb-net" onchange="toggleNetTypeWrap(this); refreshLiveSketchIfOpen(this.closest('.card'))"> <span>כולל רשת</span></label>
                 ${netTypeSelectorHtml}
                 <label class="checkbox-row"><input type="checkbox" class="cb-monoblock" onchange="toggleMonoblock(this)"> <span style="font-weight:700; color:var(--primary)">כולל תריס גלילה עליון</span></label>
@@ -3179,7 +3246,7 @@
             html = `
             <div class="row">
                 <div>
-                    <label>מבנה כנפיים (${type === 'tilt_turn' ? 'דריי-קיפ' : 'ציר'}):</label>
+                    <label>מבנה כנפיים:</label>
                     <select class="hinge-layout" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
                         <option value="1wing">כנף אחת נפתחת</option>
                         <option value="2wing">2 כנפיים</option>
@@ -3854,7 +3921,10 @@
         // תוספות משותפות (מונובלוק, תריס שלבים, רשת)
         const addons = [];
         const cbSlat = card.querySelector('.cb-slat-blind');
-        if (cbSlat && cbSlat.checked) addons.push('תריס שלבים');
+        if (cbSlat && cbSlat.checked) {
+            const spVal = card.querySelector('.slat-profile') ? card.querySelector('.slat-profile').value : '';
+            addons.push(spVal ? `תריס שלבים ${spVal}` : 'תריס שלבים');
+        }
         const cbNet = card.querySelector('.cb-net');
         const cbNetPull = card.querySelector('.cb-net-pull');
         const netTypeVal = card.querySelector('.net-type') ? card.querySelector('.net-type').value : 'רשת';
@@ -7437,8 +7507,16 @@
     function setupLiveAutoSaveListeners() {
         const mainApp = document.getElementById('mainApp');
         if (!mainApp) return;
-        mainApp.addEventListener('input', () => scheduleLiveWorkingQuoteAutoSave());
-        mainApp.addEventListener('change', () => scheduleLiveWorkingQuoteAutoSave());
+        mainApp.addEventListener('input', (e) => {
+            scheduleLiveWorkingQuoteAutoSave();
+            const c = e.target && e.target.closest ? e.target.closest('.item-card') : null;
+            if (c) runEngineeringBodyguardForCard(c);
+        });
+        mainApp.addEventListener('change', (e) => {
+            scheduleLiveWorkingQuoteAutoSave();
+            const c = e.target && e.target.closest ? e.target.closest('.item-card') : null;
+            if (c) runEngineeringBodyguardForCard(c);
+        });
     }
 
     function restoreLiveWorkingQuoteOnRefresh() {
@@ -7496,6 +7574,7 @@
             suppliers: 'navBtnSuppliers',
             finance: 'navBtnFinance',
             monthly: 'navBtnMonthly',
+            broadcast: 'navBtnBroadcast',
             settings: 'navBtnSettings'
         };
         const activeBtn = document.getElementById(navMap[tabName] || 'navBtnHome');
@@ -7534,6 +7613,8 @@
             const monthInp = document.getElementById('execReportMonthInput');
             if (monthInp && !monthInp.value) monthInp.value = new Date().toISOString().slice(0, 7);
             renderMonthlyExecutiveReport();
+        } else if (tabName === 'broadcast') {
+            renderBroadcastContactsList();
         } else if (tabName === 'settings') {
             const sel = document.getElementById('followupDaysSetting');
             if (sel) sel.value = String(getFollowupThresholdDays());
@@ -8181,7 +8262,11 @@
             if (!mainApp || mainApp.style.display !== 'block' || safeGetStorage('adminSessionLocked') === 'true') return;
             const hiddenAt = parseInt(safeGetStorage('yehonatanAppHiddenAt', '0'), 10) || parseInt(safeGetStorage('yehonatanLastActiveTs', '0'), 10) || 0;
             const lockTimeoutMs = (parseInt(safeGetStorage('appLockTimeoutSec', '60'), 10) || 60) * 1000;
-            if (hiddenAt > 0 && (Date.now() - hiddenAt) >= lockTimeoutMs) {
+            const elapsedBg = hiddenAt > 0 ? (Date.now() - hiddenAt) : 0;
+            if (elapsedBg >= 3600000) {
+                window.pendingAutoArchiveStaleSession = true;
+            }
+            if (hiddenAt > 0 && elapsedBg >= lockTimeoutMs) {
                 lockAppManually();
             } else {
                 updateLastActiveTimestamp();
@@ -8517,6 +8602,9 @@
 
         const vatInp = document.getElementById('settingsVatPercent');
         if (vatInp) vatInp.value = String(getAppVatPercent());
+
+        const engChk = document.getElementById('settingsEngBodyguard');
+        if (engChk) engChk.checked = isEngBodyguardEnabled();
     }
 
 
@@ -8909,6 +8997,316 @@
         <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 350); };<\/script>
         </body></html>`);
         win.document.close();
+    }
+
+
+    // --- 1. ניהול סשן חכם: שמירה אוטומטית לארכיון בסגירה / מעל שעה ברקע + דף נקי ומספור ללא כפילויות ---
+    function hasMeaningfulQuoteData(qData) {
+        if (!qData) return false;
+        if ((qData.client || '').trim() || (qData.phone || '').trim() || (qData.notes || '').trim()) return true;
+        if (parseFloat(qData.install) > 0 || parseFloat(qData.discount) > 0) return true;
+        if (Array.isArray(qData.items) && qData.items.length > 0) {
+            for (const it of qData.items) {
+                if (parseFloat(it.price) > 0 || parseFloat(it.priceJoker) > 0) return true;
+                if ((it.jokerTitle || '').trim() || (it.jokerDesc || '').trim()) return true;
+                if ((it.roomLocation || '').trim() || (it.itemNotes || '').trim()) return true;
+            }
+            if (qData.items.length > 1) return true;
+        }
+        return false;
+    }
+
+    function archiveQuoteDataObjectSilently(qData) {
+        if (!qData || !hasMeaningfulQuoteData(qData)) return false;
+        let archive = [];
+        try { archive = JSON.parse(safeGetStorage('myAlumQuotesArchive', '[]') || '[]'); } catch (e) { archive = []; }
+        if (!qData.qNum) qData.qNum = formatMonthQuoteNum(getNextUnusedQuoteSeq());
+        const existingIdx = archive.findIndex(x => String(x.qNum) === String(qData.qNum));
+        if (existingIdx >= 0) {
+            if (archive[existingIdx].createdAtTs) qData.createdAtTs = archive[existingIdx].createdAtTs;
+            if (archive[existingIdx].lastFollowupAt) qData.lastFollowupAt = archive[existingIdx].lastFollowupAt;
+            archive[existingIdx] = qData;
+        } else {
+            if (!qData.createdAtTs) qData.createdAtTs = Date.now();
+            archive.unshift(qData);
+            if (archive.length > 60) archive.pop();
+        }
+        safeSetStorage('myAlumQuotesArchive', JSON.stringify(archive));
+        return true;
+    }
+
+    function openFreshCleanQuoteScreen() {
+        const nextSeq = getNextUnusedQuoteSeq();
+        safeSetStorage('quoteCounter', nextSeq);
+        const today = new Date();
+        document.getElementById('clientName').value = '';
+        document.getElementById('clientPhone').value = '';
+        document.getElementById('quoteDate').valueAsDate = today;
+        document.getElementById('quoteNumber').value = formatMonthQuoteNum(nextSeq, today);
+        document.getElementById('installationCost').value = '';
+        document.getElementById('discountCost').value = '';
+        if (document.getElementById('discountPercent')) document.getElementById('discountPercent').value = '';
+        document.getElementById('generalNotes').value = '';
+        window.currentQuoteSignatureData = null;
+        window.editingWorkLogJobId = null;
+        updateSignedIndicatorUI();
+        document.getElementById('itemsContainer').innerHTML = '';
+        itemCount = 0;
+        calculateAll(false);
+        safeSetStorage('myAlumLiveWorkingState', '');
+    }
+
+    function handleSmartSessionStartupQuote() {
+        let isSameActiveSession = false;
+        try { isSameActiveSession = sessionStorage.getItem('yehonatanActiveSession') === '1'; } catch (e) {}
+        try { sessionStorage.setItem('yehonatanActiveSession', '1'); } catch (e) {}
+
+        const hiddenAt = parseInt(safeGetStorage('yehonatanAppHiddenAt', '0'), 10) || parseInt(safeGetStorage('yehonatanLastActiveTs', '0'), 10) || 0;
+        const elapsedMs = hiddenAt > 0 ? (Date.now() - hiddenAt) : 0;
+        const isStaleOverHour = !!window.pendingAutoArchiveStaleSession || (elapsedMs >= 3600000);
+        window.pendingAutoArchiveStaleSession = false;
+
+        const liveRaw = safeGetStorage('myAlumLiveWorkingState');
+        if (isSameActiveSession && !isStaleOverHour) {
+            // מזעור קצר: שומר את ההצעה הפתוחה בדיוק איפה שהמשתמש עצר
+            if (liveRaw) {
+                restoreLiveWorkingQuoteOnRefresh();
+            } else {
+                calculateAll(false);
+            }
+            return;
+        }
+
+        // סגירה מלאה של האפליקציה או שהייה ברקע מעל שעה: שמור לארכיון אם יש תוכן ופתח דף חדש ונקי
+        let archivedOld = false;
+        if (liveRaw) {
+            try {
+                const prevData = JSON.parse(liveRaw);
+                if (hasMeaningfulQuoteData(prevData)) {
+                    archivedOld = archiveQuoteDataObjectSilently(prevData);
+                }
+            } catch (e) {}
+        }
+        openFreshCleanQuoteScreen();
+        updateFollowupBadgesAndBanner();
+        if (archivedOld) {
+            showToast('ההצעה הקודמת נשמרה אוטומטית בארכיון ונפתח דף חדש');
+        }
+    }
+
+    // --- 2. תוספת בחירת פרופיל תריס שלבים ---
+    function toggleSlatProfileWrap(cb) {
+        const wrap = cb.closest('.extra-panel') ? cb.closest('.extra-panel').querySelector('.slat-profile-wrap') : null;
+        if (wrap) wrap.style.display = cb.checked ? 'block' : 'none';
+    }
+
+    // --- 3. שומר ראש הנדסי (התראות עדינות לא חוסמות) ---
+    function isEngBodyguardEnabled() {
+        return safeGetStorage('engBodyguardEnabled', 'true') !== 'false';
+    }
+
+    function saveEngBodyguardSetting(enabled) {
+        safeSetStorage('engBodyguardEnabled', enabled ? 'true' : 'false');
+        document.querySelectorAll('.item-card').forEach(c => runEngineeringBodyguardForCard(c));
+        showToast(enabled ? 'שומר ראש הנדסי הופעל' : 'שומר ראש הנדסי כובה');
+    }
+
+    function runEngineeringBodyguardForCard(card) {
+        if (!card) return;
+        const box = card.querySelector('.eng-bodyguard-box');
+        if (!box) return;
+        if (!isEngBodyguardEnabled()) {
+            box.style.display = 'none';
+            return;
+        }
+        const type = card.querySelector('.item-type') ? card.querySelector('.item-type').value : '';
+        const profile = card.querySelector('.profile-select') ? card.querySelector('.profile-select').value : '';
+        const glass = card.querySelector('.glass-type') ? card.querySelector('.glass-type').value : '';
+        const w = parseFloat(card.querySelector('.w-input') ? card.querySelector('.w-input').value : '0') || 0;
+        const h = parseFloat(card.querySelector('.h-input') ? card.querySelector('.h-input').value : '0') || 0;
+        const alerts = [];
+
+        if (['sliding', 'casement', 'kip', 'dreikip', 'fixed', 'showcase'].includes(type)) {
+            if (h >= 240 && /(7000|4500|4350|2000)/.test(profile)) {
+                alerts.push('גובה המפתח 240 ס"מ ומעלה עם פרופיל קל יחסית — כדאי לשקול מעבר לקליל 9000 או 9400.');
+            }
+            if ((type === 'showcase' || h >= 210) && glass.includes('רגילה')) {
+                alerts.push('לפתח גדול או ויטרינה מומלץ להשתמש בזכוכית בטיחותית מחוסמת או טריפלקס.');
+            }
+        }
+        if (type === 'door' && glass.includes('רגילה')) {
+            alerts.push('בדלת מומלץ לבחור זכוכית מחוסמת או טריפלקס לבטיחות.');
+        }
+        if (type === 'pergola') {
+            const isStand = card.querySelector('.prg-type') && card.querySelector('.prg-type').value === 'stand';
+            const postsCnt = parseInt(card.querySelector('.prg-posts-count') ? card.querySelector('.prg-posts-count').value : '2', 10) || 2;
+            if (isStand && w >= 480 && postsCnt < 3) {
+                alerts.push('פרגולה ברוחב 480 ס"מ ומעלה עם 2 עמודים בלבד — מומלץ לבדוק עמוד אמצע או חיזוק קורה.');
+            }
+            if (h >= 420) {
+                alerts.push('יציאה של 420 ס"מ ומעלה — כדאי לוודא קורת פרופיל מחוזקת.');
+            }
+        }
+        if (type === 'shutter') {
+            const slat = card.querySelector('.sht-slat') ? card.querySelector('.sht-slat').value : '';
+            const motor = card.querySelector('.sht-motor') ? card.querySelector('.sht-motor').value : '';
+            if (slat === 'pulled' && motor === 'ידני' && (w * h) >= 22000) {
+                alerts.push('תריס שלב משוך בשטח גדול כבד להרמה ידנית — מומלץ מנוע חשמלי.');
+            }
+        }
+
+        if (alerts.length) {
+            box.innerHTML = '<strong>🛡️ שומר ראש הנדסי:</strong><br>' + alerts.map(a => '• ' + a).join('<br>');
+            box.style.display = 'block';
+        } else {
+            box.style.display = 'none';
+        }
+    }
+
+    // --- 4. מערכת הודעה קולקטיבית בוואטסאפ ---
+    window.broadcastFilterMode = 'all';
+    window.broadcastSentMap = {};
+
+    function getManualBroadcastContacts() {
+        try { return JSON.parse(safeGetStorage('yehonatanManualBroadcastContacts', '[]') || '[]'); } catch (e) { return []; }
+    }
+
+    function addManualBroadcastContact() {
+        const nameEl = document.getElementById('bcManualName');
+        const phoneEl = document.getElementById('bcManualPhone');
+        const name = (nameEl.value || '').trim();
+        const phone = (phoneEl.value || '').trim();
+        if (!phone) { showToast('נא להזין מספר טלפון'); return; }
+        const list = getManualBroadcastContacts();
+        list.unshift({ name: name || 'לקוח', phone, source: 'ידני' });
+        safeSetStorage('yehonatanManualBroadcastContacts', JSON.stringify(list));
+        nameEl.value = '';
+        phoneEl.value = '';
+        renderBroadcastContactsList();
+        showToast('איש הקשר נוסף לרשימה');
+    }
+
+    function setBroadcastFilter(mode) {
+        window.broadcastFilterMode = mode;
+        ['bcFilterAll', 'bcFilterJobs', 'bcFilterArchive'].forEach(id => {
+            const b = document.getElementById(id);
+            if (b) b.classList.remove('active');
+        });
+        const activeId = mode === 'jobs' ? 'bcFilterJobs' : (mode === 'archive' ? 'bcFilterArchive' : 'bcFilterAll');
+        const ab = document.getElementById(activeId);
+        if (ab) ab.classList.add('active');
+        renderBroadcastContactsList();
+    }
+
+    function insertBroadcastNameToken() {
+        const ta = document.getElementById('broadcastMessageInput');
+        if (!ta) return;
+        const pos = ta.selectionStart || ta.value.length;
+        ta.value = ta.value.slice(0, pos) + '{שם}' + ta.value.slice(pos);
+        ta.focus();
+    }
+
+    function applyBroadcastTemplate(kind) {
+        const ta = document.getElementById('broadcastMessageInput');
+        if (!ta) return;
+        if (kind === 'holiday') {
+            ta.value = 'שלום {שם},\nחג שמח ומבורך לך ולבני המשפחה!\nמאחלים לך המון בריאות, נחת ושמחה.\nיהונתן אלומיניום - 052-3068104';
+        } else if (kind === 'promo') {
+            ta.value = 'שלום {שם},\nרצינו לעדכן שאנחנו זמינים כעת לעבודות אלומיניום, פרגולות, חלונות ורשתות.\nלכל שאלה או ייעוץ אשמח לעמוד לרשותך!\nיהונתן אלומיניום - 052-3068104';
+        } else if (kind === 'check') {
+            ta.value = 'שלום {שם},\nמה שלומך? רציתי לבדוק שהכול עובד פיקס ושאתם מרוצים מהעבודה.\nאנחנו תמיד כאן לכל שאלה או כיוון קטן.\nיהונתן אלומיניום - 052-3068104';
+        }
+    }
+
+    function copyBroadcastMessageToClipboard() {
+        const ta = document.getElementById('broadcastMessageInput');
+        const txt = (ta && ta.value ? ta.value : '').replace(/\{שם\}/g, 'חברים').trim();
+        if (!txt) { showToast('נא לכתוב הודעה קודם'); return; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(() => showToast('ההודעה הועתקה — אפשר להדביק ברשימת התפוצה בוואטסאפ')).catch(() => showToast('סמן והעתק את ההודעה'));
+        } else {
+            ta.select();
+            document.execCommand('copy');
+            showToast('ההודעה הועתקה');
+        }
+    }
+
+    function resetBroadcastSentMarks() {
+        window.broadcastSentMap = {};
+        renderBroadcastContactsList();
+        showToast('סימוני השליחה אופסו');
+    }
+
+    function collectBroadcastContacts() {
+        const map = new Map();
+        const addEntry = (name, phone, sourceTag) => {
+            const digits = String(phone || '').replace(/\D/g, '');
+            if (digits.length < 7) return;
+            const norm = digits.startsWith('972') ? ('0' + digits.slice(3)) : digits;
+            if (!map.has(norm)) {
+                map.set(norm, { name: (name || 'לקוח').trim(), phone: norm, sources: [sourceTag] });
+            } else {
+                const ex = map.get(norm);
+                if (!ex.sources.includes(sourceTag)) ex.sources.push(sourceTag);
+                if (ex.name === 'לקוח' && name && name.trim()) ex.name = name.trim();
+            }
+        };
+        const jobs = getWorkLogJobs();
+        jobs.forEach(j => addEntry(j.client, j.phone, 'jobs'));
+        let archive = [];
+        try { archive = JSON.parse(safeGetStorage('myAlumQuotesArchive', '[]') || '[]'); } catch (e) { archive = []; }
+        archive.forEach(q => addEntry(q.client, q.phone, 'archive'));
+        getManualBroadcastContacts().forEach(m => addEntry(m.name, m.phone, 'manual'));
+
+        let arr = Array.from(map.values());
+        if (window.broadcastFilterMode === 'jobs') arr = arr.filter(x => x.sources.includes('jobs'));
+        else if (window.broadcastFilterMode === 'archive') arr = arr.filter(x => x.sources.includes('archive'));
+        return arr;
+    }
+
+    function renderBroadcastContactsList() {
+        const container = document.getElementById('broadcastContactsContainer');
+        if (!container) return;
+        const contacts = collectBroadcastContacts();
+        if (!contacts.length) {
+            container.innerHTML = '<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:14px;">לא נמצאו לקוחות עם מספר טלפון בסינון זה. ניתן להוסיף איש קשר למעלה.</div>';
+            return;
+        }
+        const sentCount = contacts.filter(c => window.broadcastSentMap[c.phone]).length;
+        container.innerHTML = `
+            <div style="font-size:13px; color:var(--text-muted); margin-bottom:8px; font-weight:600;">נמצאו ${contacts.length} לקוחות | נשלחו בסבב זה: ${sentCount}</div>
+            ${contacts.map(c => {
+                const isSent = !!window.broadcastSentMap[c.phone];
+                const srcLabel = c.sources.includes('jobs') ? 'יומן עבודה' : (c.sources.includes('archive') ? 'ארכיון' : 'ידני');
+                const safeName = c.name.replace(/'/g, "\\'");
+                return `
+                    <div style="display:flex; justify-content:space-between; align-items:center; background:${isSent ? '#f0fff4' : 'white'}; border:1px solid ${isSent ? '#9ae6b4' : 'var(--border)'}; border-radius:10px; padding:10px 12px; margin-bottom:8px; gap:8px;">
+                        <div>
+                            <div style="font-weight:700; color:var(--text-dark); font-size:14.5px;">${c.name} ${isSent ? '<span style="color:#22543d; font-size:12px;">✅ נשלח</span>' : ''}</div>
+                            <div style="font-size:12.5px; color:var(--text-muted);" dir="ltr">${c.phone} • ${srcLabel}</div>
+                        </div>
+                        <button type="button" class="btn-mini-action" style="background:${isSent ? '#e2e8f0' : 'var(--whatsapp)'}; color:${isSent ? '#2d3748' : 'white'}; border:none; padding:8px 14px; font-weight:700;" onclick="sendBroadcastToSingleContact('${c.phone}', '${safeName}')">${isSent ? 'שלח שוב' : '💬 שלח'}</button>
+                    </div>
+                `;
+            }).join('')}
+        `;
+    }
+
+    function sendBroadcastToSingleContact(phone, name) {
+        const ta = document.getElementById('broadcastMessageInput');
+        const rawMsg = (ta && ta.value ? ta.value : '').trim();
+        if (!rawMsg) {
+            showToast('נא לכתוב קודם את נוסח ההודעה למעלה');
+            if (ta) ta.focus();
+            return;
+        }
+        const firstName = (name || 'לקוח יקר').split(' ')[0];
+        const finalMsg = rawMsg.replace(/\{שם\}/g, firstName);
+        const cleanDigits = String(phone || '').replace(/\D/g, '');
+        const intl = cleanDigits.startsWith('0') ? ('972' + cleanDigits.slice(1)) : cleanDigits;
+        window.broadcastSentMap[phone] = true;
+        renderBroadcastContactsList();
+        window.open(`https://wa.me/${intl}?text=${encodeURIComponent(finalMsg)}`, '_blank');
     }
 
     // --- רישום Service Worker עם עדכון אוטומטי ללא צורך בניקוי מטמון ---
