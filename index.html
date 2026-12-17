@@ -1656,7 +1656,7 @@
         <!-- 3.5 חיבור AI חכם של גוגל -->
         <div style="background:#f5f3ff; border:1px solid #c4b5fd; border-radius:12px; padding:14px; margin-bottom:14px;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-                <div style="font-weight:800; color:#4c1d95;">🤖 חיבור AI חכם של גוגל</div>
+                <div style="font-weight:800; color:#4c1d95;">🤖 חיבור AI חכם של גוגל • גרסה v3</div>
                 <span id="settingsGeminiStatusBadge" style="font-size:12px; font-weight:700; padding:3px 9px; border-radius:20px; background:#ede9fe; color:#5b21b6;">⚪ לא הוגדר מפתח</span>
             </div>
             <p style="font-size:12.5px; color:#4a5568; margin:0 0 10px 0;">
@@ -1745,7 +1745,7 @@
 
 <!-- מודאל סיום עבודה, תעודת אחריות ובקשת המלצה -->
 <!-- מודאל סריקת תוכנית ורשימת אלומיניום מאדריכל בעזרת AI -->
-<div class="modal-overlay" id="aiPlanScannerModal">
+<div class="modal-overlay" id="aiPlanScannerModal" style="z-index:9700;">
     <div class="modal-content wide-modal">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
             <h3 style="margin:0; color:#5b21b6;">🤖 סריקת תוכנית או רשימת אדריכל</h3>
@@ -1777,7 +1777,7 @@
 </div>
 
 <!-- מודאל בדיקת הצעת מפעל ויועץ תמחור בעזרת AI -->
-<div class="modal-overlay" id="aiFactoryAdvisorModal">
+<div class="modal-overlay" id="aiFactoryAdvisorModal" style="z-index:9700;">
     <div class="modal-content wide-modal">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
             <h3 style="margin:0; color:#1e40af;">🤖 בדיקת הצעת מפעל ויועץ תמחור</h3>
@@ -9672,10 +9672,20 @@
 
     // --- כלי AI 1: סריקת תוכנית ורשימת אלומיניום מאדריכל ---
     function openAiPlanScannerModal() {
-        if (!ensureGeminiKeyOrPrompt()) return;
-        const st = document.getElementById('aiPlanStatusBox');
-        if (st) st.style.display = 'none';
-        openModal('aiPlanScannerModal');
+        try {
+            if (!ensureGeminiKeyOrPrompt()) return;
+            const st = document.getElementById('aiPlanStatusBox');
+            if (st) st.style.display = 'none';
+            const modal = document.getElementById('aiPlanScannerModal');
+            if (!modal) {
+                alert('חלון הסריקה לא נמצא בגרסה זו. רענן את האפליקציה.');
+                return;
+            }
+            modal.style.display = 'flex';
+            modal.style.zIndex = '9700';
+        } catch (err) {
+            alert('שגיאה בפתיחת סורק התוכניות: ' + (err && err.message ? err.message : err));
+        }
     }
 
     function onAiPlanFileSelected(input) {
@@ -9932,10 +9942,20 @@
 
     // --- כלי AI 2: בדיקת הצעת מפעל ויועץ תמחור ---
     function openAiFactoryAdvisorModal() {
-        if (!ensureGeminiKeyOrPrompt()) return;
-        const st = document.getElementById('aiFactoryStatusBox');
-        if (st) st.style.display = 'none';
-        openModal('aiFactoryAdvisorModal');
+        try {
+            if (!ensureGeminiKeyOrPrompt()) return;
+            const st = document.getElementById('aiFactoryStatusBox');
+            if (st) st.style.display = 'none';
+            const modal = document.getElementById('aiFactoryAdvisorModal');
+            if (!modal) {
+                alert('חלון בדיקת המפעל לא נמצא בגרסה זו. רענן את האפליקציה.');
+                return;
+            }
+            modal.style.display = 'flex';
+            modal.style.zIndex = '9700';
+        } catch (err) {
+            alert('שגיאה בפתיחת בדיקת הצעת מפעל: ' + (err && err.message ? err.message : err));
+        }
     }
 
     function onAiFactoryFileSelected(input) {
