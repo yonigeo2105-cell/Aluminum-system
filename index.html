@@ -1656,7 +1656,7 @@
         <!-- 3.5 חיבור AI חכם של גוגל -->
         <div style="background:#f5f3ff; border:1px solid #c4b5fd; border-radius:12px; padding:14px; margin-bottom:14px;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-                <div style="font-weight:800; color:#4c1d95;">🤖 חיבור AI חכם של גוגל • גרסה v3</div>
+                <div style="font-weight:800; color:#4c1d95;">🤖 חיבור AI חכם של גוגל • גרסה v4</div>
                 <span id="settingsGeminiStatusBadge" style="font-size:12px; font-weight:700; padding:3px 9px; border-radius:20px; background:#ede9fe; color:#5b21b6;">⚪ לא הוגדר מפתח</span>
             </div>
             <p style="font-size:12.5px; color:#4a5568; margin:0 0 10px 0;">
@@ -1748,7 +1748,7 @@
 <div class="modal-overlay" id="aiPlanScannerModal" style="z-index:9700;">
     <div class="modal-content wide-modal">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
-            <h3 style="margin:0; color:#5b21b6;">🤖 סריקת תוכנית או רשימת אדריכל</h3>
+            <h3 style="margin:0; color:#5b21b6; font-size:16px; line-height:1.25;">🤖 סריקת תוכנית אדריכל</h3>
             <button type="button" class="btn-mini-action" style="background:#e2e8f0;" onclick="closeModal('aiPlanScannerModal')">סגור ✖</button>
         </div>
         <div style="background:#f5f3ff; border:1px solid #c4b5fd; border-radius:10px; padding:10px 12px; font-size:13px; color:#3b0764; margin-bottom:12px;">
@@ -1780,7 +1780,7 @@
 <div class="modal-overlay" id="aiFactoryAdvisorModal" style="z-index:9700;">
     <div class="modal-content wide-modal">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
-            <h3 style="margin:0; color:#1e40af;">🤖 בדיקת הצעת מפעל ויועץ תמחור</h3>
+            <h3 style="margin:0; color:#1e40af; font-size:16px; line-height:1.25;">🤖 בדיקת הצעת מפעל ותמחור</h3>
             <button type="button" class="btn-mini-action" style="background:#e2e8f0;" onclick="closeModal('aiFactoryAdvisorModal')">סגור ✖</button>
         </div>
         <div style="background:#eff6ff; border:1px solid #93c5fd; border-radius:10px; padding:10px 12px; font-size:13px; color:#1e3a8a; margin-bottom:12px;">
@@ -9427,9 +9427,8 @@
     const GEMINI_API_KEY_STORAGE = 'yehonatanGeminiApiKey';
     const GEMINI_FREE_MODELS = [
         'gemini-3.5-flash-lite',
-        'gemini-3.8-flash',
         'gemini-3.6-flash',
-        'gemini-2.5-flash-lite'
+        'gemini-3.8-flash'
     ];
     let aiLastParsedPlanItems = [];
     let aiPlanSelectedFile = null;
@@ -9548,6 +9547,7 @@
         }
 
         let lastErrText = '';
+        const modelErrors = [];
         let hitQuotaAll = true;
 
         for (let i = 0; i < modelsList.length; i++) {
@@ -9572,7 +9572,7 @@
             } catch (netErr) {
                 clearTimeout(timerId);
                 if (netErr && netErr.name === 'AbortError') {
-                    lastErrText = `תם הזמן הקצוב למודל ${model}`;
+                    lastErrText = `תם הזמן הקצוב למודל ${model}`; modelErrors.push(lastErrText);
                     hitQuotaAll = false;
                     continue;
                 }
@@ -9598,7 +9598,7 @@
                     errMsg = errJson.error.message;
                 }
             } catch (e) {}
-            lastErrText = `${model}: ${errMsg}`;
+            lastErrText = `${model}: ${errMsg}`; modelErrors.push(lastErrText);
 
             if (resp.status === 401 || resp.status === 403 || /API_KEY_INVALID|API key not valid/i.test(errMsg)) {
                 throw new Error('המפתח אינו תקין או שאין לו הרשאה. בדוק שהעתקת את כל המפתח ללא רווחים מיותרים בהגדרות.');
@@ -9616,7 +9616,7 @@
         if (hitQuotaAll) {
             throw new Error('הגעת זמנית למכסת הבקשות החינמיות. המתן דקה ונסה שוב.');
         }
-        throw new Error(`לא ניתן היה להתחבר למודל כרגע: ${lastErrText}`);
+        throw new Error(`לא ניתן היה להתחבר למודל כרגע:\n${modelErrors.join('\n')}`);
     }
 
     async function testGeminiApiConnection() {
@@ -9640,7 +9640,7 @@
                 {
                     timeoutMs: 10000,
                     maxOutputTokens: 16,
-                    models: ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-3.8-flash'],
+                    models: ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'],
                     onProgress: (model, idx, total) => {
                         out.textContent = `⏳ בודק חיבור מול ${model} • ניסיון ${idx} מתוך ${total}...`;
                     }
@@ -9795,7 +9795,14 @@
                 parts.push(filePart);
             }
 
-            const res = await callYehonatanGeminiAI(parts, true);
+            const res = await callYehonatanGeminiAI(parts, true, {
+                timeoutMs: 60000,
+                onProgress: (model, idx, total) => {
+                    if (statusBox) {
+                        statusBox.textContent = `⏳ סורק תוכנית בעזרת ${model} • ניסיון ${idx} מתוך ${total}...`;
+                    }
+                }
+            });
             const parsed = parseAiJsonResponse(res.text);
             const items = Array.isArray(parsed.items) ? parsed.items : [];
             aiLastParsedPlanItems = items;
@@ -10033,7 +10040,14 @@
                 parts.push(filePart);
             }
 
-            const res = await callYehonatanGeminiAI(parts, false);
+            const res = await callYehonatanGeminiAI(parts, false, {
+                timeoutMs: 60000,
+                onProgress: (model, idx, total) => {
+                    if (statusBox) {
+                        statusBox.textContent = `⏳ מנתח הצעת מפעל בעזרת ${model} • ניסיון ${idx} מתוך ${total}...`;
+                    }
+                }
+            });
             if (resultBody) resultBody.textContent = res.text;
             if (resultWrap) resultWrap.style.display = 'block';
             if (statusBox) {
