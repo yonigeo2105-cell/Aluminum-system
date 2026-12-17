@@ -9412,10 +9412,10 @@
     // =========================================================================
     const GEMINI_API_KEY_STORAGE = 'yehonatanGeminiApiKey';
     const GEMINI_FREE_MODELS = [
-        'gemini-3.8-flash',
         'gemini-3.5-flash-lite',
+        'gemini-3.8-flash',
         'gemini-3.6-flash',
-        'gemini-3.1-flash-lite'
+        'gemini-2.5-flash-lite'
     ];
     let aiLastParsedPlanItems = [];
     let aiPlanSelectedFile = null;
@@ -9510,11 +9510,15 @@
         });
     }
 
-    async function callYehonatanGeminiAI(parts, expectJson = false) {
+    async function callYehonatanGeminiAI(parts, expectJson = false, options = {}) {
         const apiKey = getSavedGeminiApiKey();
         if (!apiKey) {
             throw new Error('לא הוגדר מפתח Gemini API. היכנס ללשונית הגדרות והדבק את המפתח שלך.');
         }
+
+        const timeoutMs = Number(options.timeoutMs) || 45000;
+        const modelsList = Array.isArray(options.models) && options.models.length ? options.models : GEMINI_FREE_MODELS;
+        const onProgress = typeof options.onProgress === 'function' ? options.onProgress : null;
 
         const body = {
             contents: [{ role: 'user', parts: parts }],
@@ -9525,12 +9529,21 @@
         if (expectJson) {
             body.generationConfig.responseMimeType = 'application/json';
         }
+        if (options.maxOutputTokens) {
+            body.generationConfig.maxOutputTokens = options.maxOutputTokens;
+        }
 
         let lastErrText = '';
         let hitQuotaAll = true;
 
-        for (const model of GEMINI_FREE_MODELS) {
+        for (let i = 0; i < modelsList.length; i++) {
+            const model = modelsList[i];
+            if (onProgress) onProgress(model, i + 1, modelsList.length);
+
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+            const controller = new AbortController();
+            const timerId = setTimeout(() => controller.abort(), timeoutMs);
+
             let resp;
             try {
                 resp = await fetch(url, {
@@ -9539,11 +9552,19 @@
                         'Content-Type': 'application/json',
                         'x-goog-api-key': apiKey
                     },
-                    body: JSON.stringify(body)
+                    body: JSON.stringify(body),
+                    signal: controller.signal
                 });
             } catch (netErr) {
-                throw new Error('שגיאת תקשורת באינטרנט. בדוק חיבור רשת ונסה שוב.');
+                clearTimeout(timerId);
+                if (netErr && netErr.name === 'AbortError') {
+                    lastErrText = `תם הזמן הקצוב למודל ${model}`;
+                    hitQuotaAll = false;
+                    continue;
+                }
+                throw new Error('שגיאת תקשורת באינטרנט או חסימת רשת. בדוק חיבור רשת ונסה שוב.');
             }
+            clearTimeout(timerId);
 
             if (resp.ok) {
                 const data = await resp.json();
@@ -9563,7 +9584,7 @@
                     errMsg = errJson.error.message;
                 }
             } catch (e) {}
-            lastErrText = errMsg;
+            lastErrText = `${model}: ${errMsg}`;
 
             if (resp.status === 401 || resp.status === 403 || /API_KEY_INVALID|API key not valid/i.test(errMsg)) {
                 throw new Error('המפתח אינו תקין או שאין לו הרשאה. בדוק שהעתקת את כל המפתח ללא רווחים מיותרים בהגדרות.');
@@ -9595,11 +9616,22 @@
         out.style.display = 'block';
         out.style.background = '#eff6ff';
         out.style.color = '#1e40af';
-        out.textContent = '⏳ בודק חיבור מול שרתי גוגל Gemini...';
+        out.textContent = '⏳ בודק חיבור מהיר מול שרתי גוגל...';
 
         const t0 = Date.now();
         try {
-            const res = await callYehonatanGeminiAI([{ text: 'השב בעברית במילה אחת בלבד: תקין' }], false);
+            const res = await callYehonatanGeminiAI(
+                [{ text: 'השב במילה אחת: תקין' }],
+                false,
+                {
+                    timeoutMs: 10000,
+                    maxOutputTokens: 16,
+                    models: ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-3.8-flash'],
+                    onProgress: (model, idx, total) => {
+                        out.textContent = `⏳ בודק חיבור מול ${model} • ניסיון ${idx} מתוך ${total}...`;
+                    }
+                }
+            );
             const sec = ((Date.now() - t0) / 1000).toFixed(1);
             out.style.background = '#dcfce7';
             out.style.color = '#166534';
