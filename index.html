@@ -1194,6 +1194,10 @@
         <button type="button" class="btn-add-item" onclick="addItem()">➕ הוסף מוצר להצעה</button>
         <button type="button" class="btn-save-draft" onclick="saveDraft()">💾 שמור הצעה</button>
     </div>
+    <div class="row" style="margin-top:-10px; margin-bottom:18px; gap:8px;">
+        <button type="button" class="btn-mini-action" style="flex:1; background:linear-gradient(135deg,#5b21b6,#7c3aed); color:white; border:none; padding:11px 10px; font-size:13.5px; border-radius:10px;" onclick="openAiPlanScannerModal()">🤖 סרוק תוכנית / רשימת אדריכל</button>
+        <button type="button" class="btn-mini-action" style="flex:1; background:linear-gradient(135deg,#1e40af,#2563eb); color:white; border:none; padding:11px 10px; font-size:13.5px; border-radius:10px;" onclick="openAiFactoryAdvisorModal()">🤖 בדוק הצעת מפעל ותמחור</button>
+    </div>
     
     <div class="card" style="background:#ebf8ff; border:1px solid #bee3f8;">
         <div class="card-title" style="margin-bottom:12px;">🛠️ תוספות, התקנה והנחה</div>
@@ -1649,6 +1653,28 @@
             </div>
         </div>
 
+        <!-- 3.5 חיבור AI חכם של גוגל -->
+        <div style="background:#f5f3ff; border:1px solid #c4b5fd; border-radius:12px; padding:14px; margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                <div style="font-weight:800; color:#4c1d95;">🤖 חיבור AI חכם של גוגל</div>
+                <span id="settingsGeminiStatusBadge" style="font-size:12px; font-weight:700; padding:3px 9px; border-radius:20px; background:#ede9fe; color:#5b21b6;">⚪ לא הוגדר מפתח</span>
+            </div>
+            <p style="font-size:12.5px; color:#4a5568; margin:0 0 10px 0;">
+                מאפשר סריקת תוכניות אדריכל אוטומטית ובדיקת הצעות מפעל ותמחור. המפתח נשמר אך ורק בזיכרון המכשיר שלך ואינו עולה לגיטהאב או לענן.
+            </p>
+            <label style="font-size:13px; color:#4c1d95;">מפתח Gemini API אישי:</label>
+            <div style="display:flex; gap:6px; align-items:stretch; margin-bottom:10px;">
+                <input type="password" id="settingsGeminiApiKey" dir="ltr" autocomplete="off" spellcheck="false" placeholder="הדבק כאן מפתח Gemini המתחיל ב-AQ..." style="flex:1; margin-bottom:0; font-family:monospace; font-size:13px;">
+                <button type="button" class="btn-mini-action" style="background:white; border-color:#c4b5fd; color:#4c1d95; padding:0 12px;" onclick="toggleGeminiKeyVisibility()">👁️</button>
+            </div>
+            <div class="row" style="gap:6px; margin-bottom:0;">
+                <button type="button" class="btn-login" style="background:#6d28d9; margin:0; flex:1.1; font-size:13.5px; padding:10px 8px;" onclick="saveGeminiApiKeyFromSettings()">💾 שמור מפתח</button>
+                <button type="button" class="btn-login" style="background:#2563eb; margin:0; flex:1.2; font-size:13.5px; padding:10px 8px;" onclick="testGeminiApiConnection()">🔍 בדוק חיבור AI</button>
+                <button type="button" class="btn-login" style="background:#fff5f5; color:#c53030; border:1px solid #feb2b2; margin:0; flex:0.75; font-size:13px; padding:10px 6px;" onclick="clearGeminiApiKeyFromSettings()">🗑️ מחק</button>
+            </div>
+            <div id="settingsGeminiTestOutput" style="display:none; margin-top:10px; padding:9px 11px; border-radius:8px; font-size:13px; font-weight:600;"></div>
+        </div>
+
         <!-- 4. גיבוי ושחזור -->
         <div style="background:#f0fff4; border:1px solid #9ae6b4; border-radius:12px; padding:14px; margin-bottom:14px;">
             <div style="font-weight:700; color:#22543d; margin-bottom:6px;">💾 גיבוי ושחזור מלא של כל נתוני האפליקציה</div>
@@ -1718,6 +1744,76 @@
 </div>
 
 <!-- מודאל סיום עבודה, תעודת אחריות ובקשת המלצה -->
+<!-- מודאל סריקת תוכנית ורשימת אלומיניום מאדריכל בעזרת AI -->
+<div class="modal-overlay" id="aiPlanScannerModal">
+    <div class="modal-content wide-modal">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
+            <h3 style="margin:0; color:#5b21b6;">🤖 סריקת תוכנית או רשימת אדריכל</h3>
+            <button type="button" class="btn-mini-action" style="background:#e2e8f0;" onclick="closeModal('aiPlanScannerModal')">סגור ✖</button>
+        </div>
+        <div style="background:#f5f3ff; border:1px solid #c4b5fd; border-radius:10px; padding:10px 12px; font-size:13px; color:#3b0764; margin-bottom:12px;">
+            צלם או העלה תמונה / קובץ PDF של רשימת אלומיניום מאדריכל או הדבק טקסט מוואטסאפ. המערכת תחלץ אוטומטית את כל הפתחים והמידות לתצוגה מקדימה לפני הוספה להצעה.
+        </div>
+        <div style="margin-bottom:10px;">
+            <label style="font-size:13px; font-weight:700;">📎 העלה תמונה או קובץ PDF של התוכנית:</label>
+            <input type="file" id="aiPlanFileInput" accept="image/*,application/pdf" onchange="onAiPlanFileSelected(this)" style="padding:8px; background:#f8fafc;">
+            <div id="aiPlanFileInfo" style="font-size:12.5px; color:#4c1d95; font-weight:600; margin-top:4px; display:none;"></div>
+        </div>
+        <div style="margin-bottom:12px;">
+            <label style="font-size:13px; font-weight:700;">📝 או הדבק רשימת מידות / הערות נוספות:</label>
+            <textarea id="aiPlanTextInput" rows="3" placeholder="לדוגמה: סלון ויטרינה הזזה 300 על 220 קליל 9000 + תריס חשמלי, ממד דריי קיפ 100 על 110..." style="width:100%; border:1px solid var(--border); border-radius:10px; padding:10px; font-family:inherit; font-size:13.5px;"></textarea>
+        </div>
+        <button type="button" id="aiPlanRunBtn" class="btn-login" style="background:linear-gradient(135deg,#5b21b6,#7c3aed); margin:0 0 12px 0;" onclick="runAiPlanScan()">✨ נתח תוכנית וחלץ פתחים</button>
+        <div id="aiPlanStatusBox" style="display:none; padding:10px 12px; border-radius:10px; font-size:13.5px; font-weight:600; margin-bottom:12px;"></div>
+        <div id="aiPlanResultsWrap" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+                <div id="aiPlanSummaryText" style="font-weight:700; color:#1e293b; font-size:13.5px;"></div>
+                <button type="button" class="btn-mini-action" style="background:#edf2f7;" onclick="toggleAllAiPlanCheckboxes()">☑️ סמן / בטל הכל</button>
+            </div>
+            <div id="aiPlanItemsList" style="max-height:42vh; overflow-y:auto; border:1px solid var(--border); border-radius:10px; padding:8px; background:#f8fafc; margin-bottom:12px;"></div>
+            <button type="button" class="btn-login" style="background:var(--success); margin:0;" onclick="importSelectedAiPlanItems()">➕ הוסף פריטים נבחרים להצעת המחיר</button>
+        </div>
+    </div>
+</div>
+
+<!-- מודאל בדיקת הצעת מפעל ויועץ תמחור בעזרת AI -->
+<div class="modal-overlay" id="aiFactoryAdvisorModal">
+    <div class="modal-content wide-modal">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
+            <h3 style="margin:0; color:#1e40af;">🤖 בדיקת הצעת מפעל ויועץ תמחור</h3>
+            <button type="button" class="btn-mini-action" style="background:#e2e8f0;" onclick="closeModal('aiFactoryAdvisorModal')">סגור ✖</button>
+        </div>
+        <div style="background:#eff6ff; border:1px solid #93c5fd; border-radius:10px; padding:10px 12px; font-size:13px; color:#1e3a8a; margin-bottom:12px;">
+            העלה הצעת מחיר שקיבלת מהמפעל כצילום או PDF או הדבק את הטקסט. היועץ יבדוק חוסרים כמו זכוכית, תריסים, התקנה ומע"מ ויחשב מחיר מומלץ ללקוח לפי הרווח הרצוי.
+        </div>
+        <div style="margin-bottom:10px;">
+            <label style="font-size:13px; font-weight:700;">📎 העלה צילום או PDF של הצעת המפעל:</label>
+            <input type="file" id="aiFactoryFileInput" accept="image/*,application/pdf" onchange="onAiFactoryFileSelected(this)" style="padding:8px; background:#f8fafc;">
+            <div id="aiFactoryFileInfo" style="font-size:12.5px; color:#1e40af; font-weight:600; margin-top:4px; display:none;"></div>
+        </div>
+        <div style="margin-bottom:10px;">
+            <label style="font-size:13px; font-weight:700;">📝 או הדבק פירוט מהמפעל / הערות:</label>
+            <textarea id="aiFactoryTextInput" rows="3" placeholder="הדבק כאן טקסט מהצעת המפעל או הערות נוספות לבדיקה..." style="width:100%; border:1px solid var(--border); border-radius:10px; padding:10px; font-family:inherit; font-size:13.5px;"></textarea>
+        </div>
+        <div class="row" style="margin-bottom:12px;">
+            <div>
+                <label style="font-size:13px;">אחוז רווח רצוי %:</label>
+                <input type="number" id="aiFactoryProfitMargin" value="35" min="5" max="200" step="1" style="margin-bottom:0;">
+            </div>
+            <div>
+                <label style="font-size:13px;">התקנה והובלה משוערת ₪:</label>
+                <input type="number" id="aiFactoryInstallEstimate" placeholder="למשל 2500" min="0" step="100" style="margin-bottom:0;">
+            </div>
+        </div>
+        <button type="button" id="aiFactoryRunBtn" class="btn-login" style="background:linear-gradient(135deg,#1e40af,#2563eb); margin:0 0 12px 0;" onclick="runAiFactoryAdvisor()">✨ נתח הצעת מפעל והמלץ מחיר</button>
+        <div id="aiFactoryStatusBox" style="display:none; padding:10px 12px; border-radius:10px; font-size:13.5px; font-weight:600; margin-bottom:12px;"></div>
+        <div id="aiFactoryResultWrap" style="display:none;">
+            <div id="aiFactoryResultBody" style="max-height:50vh; overflow-y:auto; border:1px solid #bfdbfe; border-radius:10px; padding:14px; background:#f8fafc; font-size:14px; line-height:1.65; white-space:pre-wrap; color:#1e293b; margin-bottom:10px;"></div>
+            <button type="button" class="btn-mini-action" style="background:#e2e8f0; padding:9px 14px;" onclick="copyAiFactoryResult()">📋 העתק סיכום</button>
+        </div>
+    </div>
+</div>
+
 <!-- מודאל שליחת שרטוטים ומפרט למפעל / ספק (ללא מחירים) -->
 <div class="modal-overlay" id="factorySpecModal">
     <div class="modal-content wide-modal">
@@ -8605,6 +8701,8 @@
 
         const engChk = document.getElementById('settingsEngBodyguard');
         if (engChk) engChk.checked = isEngBodyguardEnabled();
+
+        if (typeof refreshGeminiSettingsUi === 'function') refreshGeminiSettingsUi();
     }
 
 
@@ -9307,6 +9405,593 @@
         window.broadcastSentMap[phone] = true;
         renderBroadcastContactsList();
         window.open(`https://wa.me/${intl}?text=${encodeURIComponent(finalMsg)}`, '_blank');
+    }
+
+    // =========================================================================
+    // --- אינטגרציית Google Gemini AI מאובטחת מקומית על המכשיר בלבד ---
+    // =========================================================================
+    const GEMINI_API_KEY_STORAGE = 'yehonatanGeminiApiKey';
+    const GEMINI_FREE_MODELS = [
+        'gemini-3.8-flash',
+        'gemini-3.5-flash-lite',
+        'gemini-3.6-flash',
+        'gemini-3.1-flash-lite'
+    ];
+    let aiLastParsedPlanItems = [];
+    let aiPlanSelectedFile = null;
+    let aiFactorySelectedFile = null;
+
+    function getSavedGeminiApiKey() {
+        return String(safeGetStorage(GEMINI_API_KEY_STORAGE, '') || '').trim();
+    }
+
+    function refreshGeminiSettingsUi() {
+        const key = getSavedGeminiApiKey();
+        const inp = document.getElementById('settingsGeminiApiKey');
+        const badge = document.getElementById('settingsGeminiStatusBadge');
+        if (inp) inp.value = key;
+        if (badge) {
+            if (key) {
+                badge.textContent = '✅ מפתח שמור במכשיר';
+                badge.style.background = '#dcfce7';
+                badge.style.color = '#166534';
+            } else {
+                badge.textContent = '⚪ לא הוגדר מפתח';
+                badge.style.background = '#ede9fe';
+                badge.style.color = '#5b21b6';
+            }
+        }
+    }
+
+    function toggleGeminiKeyVisibility() {
+        const inp = document.getElementById('settingsGeminiApiKey');
+        if (!inp) return;
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function saveGeminiApiKeyFromSettings() {
+        const inp = document.getElementById('settingsGeminiApiKey');
+        const out = document.getElementById('settingsGeminiTestOutput');
+        if (!inp) return;
+        const val = String(inp.value || '').trim();
+        if (!val) {
+            showToast('אנא הדבק מפתח Gemini API לפני השמירה');
+            return;
+        }
+        safeSetStorage(GEMINI_API_KEY_STORAGE, val);
+        inp.type = 'password';
+        refreshGeminiSettingsUi();
+        if (out) {
+            out.style.display = 'block';
+            out.style.background = '#dcfce7';
+            out.style.color = '#166534';
+            out.textContent = '✅ המפתח נשמר בזיכרון המכשיר בלבד. מומלץ ללחוץ כעת על בדוק חיבור AI.';
+        }
+        showToast('מפתח Gemini נשמר במכשיר');
+    }
+
+    function clearGeminiApiKeyFromSettings() {
+        if (!confirm('למחוק את מפתח ה-AI השמור ממכשיר זה?')) return;
+        try { localStorage.removeItem(GEMINI_API_KEY_STORAGE); } catch (e) {}
+        safeSetStorage(GEMINI_API_KEY_STORAGE, '');
+        refreshGeminiSettingsUi();
+        const out = document.getElementById('settingsGeminiTestOutput');
+        if (out) {
+            out.style.display = 'block';
+            out.style.background = '#fef2f2';
+            out.style.color = '#991b1b';
+            out.textContent = '🗑️ המפתח נמחק מהמכשיר.';
+        }
+        showToast('מפתח ה-AI נמחק');
+    }
+
+    function fileToBase64InlinePart(file) {
+        return new Promise((resolve, reject) => {
+            if (!file) return reject(new Error('לא נבחר קובץ'));
+            if (file.size > 16 * 1024 * 1024) {
+                return reject(new Error('הקובץ גדול מדי. אנא בחר תמונה או PDF עד 16 מגה-בייט.'));
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                const res = String(reader.result || '');
+                const commaIdx = res.indexOf(',');
+                if (commaIdx === -1) return reject(new Error('שגיאה בקריאת הקובץ'));
+                const base64Data = res.slice(commaIdx + 1);
+                const mimeType = file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg');
+                resolve({
+                    inline_data: {
+                        mime_type: mimeType,
+                        data: base64Data
+                    }
+                });
+            };
+            reader.onerror = () => reject(new Error('שגיאה בקריאת הקובץ מהמכשיר'));
+            reader.readAsDataURL(file);
+        });
+    }
+
+    async function callYehonatanGeminiAI(parts, expectJson = false) {
+        const apiKey = getSavedGeminiApiKey();
+        if (!apiKey) {
+            throw new Error('לא הוגדר מפתח Gemini API. היכנס ללשונית הגדרות והדבק את המפתח שלך.');
+        }
+
+        const body = {
+            contents: [{ role: 'user', parts: parts }],
+            generationConfig: {
+                temperature: expectJson ? 0.15 : 0.35
+            }
+        };
+        if (expectJson) {
+            body.generationConfig.responseMimeType = 'application/json';
+        }
+
+        let lastErrText = '';
+        let hitQuotaAll = true;
+
+        for (const model of GEMINI_FREE_MODELS) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+            let resp;
+            try {
+                resp = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-goog-api-key': apiKey
+                    },
+                    body: JSON.stringify(body)
+                });
+            } catch (netErr) {
+                throw new Error('שגיאת תקשורת באינטרנט. בדוק חיבור רשת ונסה שוב.');
+            }
+
+            if (resp.ok) {
+                const data = await resp.json();
+                const text = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts)
+                    ? data.candidates[0].content.parts.map(p => p.text || '').join('\n').trim()
+                    : '';
+                if (!text) {
+                    throw new Error('המודל החזיר תשובה ריקה. נסה שוב עם תמונה ברורה יותר.');
+                }
+                return { text, model };
+            }
+
+            let errMsg = `שגיאה ${resp.status}`;
+            try {
+                const errJson = await resp.json();
+                if (errJson && errJson.error && errJson.error.message) {
+                    errMsg = errJson.error.message;
+                }
+            } catch (e) {}
+            lastErrText = errMsg;
+
+            if (resp.status === 401 || resp.status === 403 || /API_KEY_INVALID|API key not valid/i.test(errMsg)) {
+                throw new Error('המפתח אינו תקין או שאין לו הרשאה. בדוק שהעתקת את כל המפתח ללא רווחים מיותרים בהגדרות.');
+            }
+
+            if (resp.status === 404 || resp.status === 429 || resp.status === 503) {
+                if (resp.status !== 429) hitQuotaAll = false;
+                continue;
+            }
+
+            hitQuotaAll = false;
+            throw new Error(`שגיאה משרת גוגל: ${errMsg}`);
+        }
+
+        if (hitQuotaAll) {
+            throw new Error('הגעת זמנית למכסת הבקשות החינמיות. המתן דקה ונסה שוב.');
+        }
+        throw new Error(`לא ניתן היה להתחבר למודל כרגע: ${lastErrText}`);
+    }
+
+    async function testGeminiApiConnection() {
+        const inp = document.getElementById('settingsGeminiApiKey');
+        const out = document.getElementById('settingsGeminiTestOutput');
+        if (inp && inp.value.trim() && inp.value.trim() !== getSavedGeminiApiKey()) {
+            safeSetStorage(GEMINI_API_KEY_STORAGE, inp.value.trim());
+            refreshGeminiSettingsUi();
+        }
+        if (!out) return;
+        out.style.display = 'block';
+        out.style.background = '#eff6ff';
+        out.style.color = '#1e40af';
+        out.textContent = '⏳ בודק חיבור מול שרתי גוגל Gemini...';
+
+        const t0 = Date.now();
+        try {
+            const res = await callYehonatanGeminiAI([{ text: 'השב בעברית במילה אחת בלבד: תקין' }], false);
+            const sec = ((Date.now() - t0) / 1000).toFixed(1);
+            out.style.background = '#dcfce7';
+            out.style.color = '#166534';
+            out.textContent = `✅ החיבור הצליח! מודל פעיל: ${res.model} בזמן ${sec} שניות. תגובת AI: ${res.text}`;
+            showToast('חיבור ה-AI תקין ומוכן לעבודה');
+        } catch (err) {
+            out.style.background = '#fef2f2';
+            out.style.color = '#991b1b';
+            out.textContent = `❌ ${err.message || 'שגיאה בבדיקת החיבור'}`;
+        }
+    }
+
+    function ensureGeminiKeyOrPrompt() {
+        if (getSavedGeminiApiKey()) return true;
+        if (confirm('עדיין לא הגדרת מפתח Gemini API במכשיר זה. לעבור עכשיו ללשונית הגדרות כדי להדביק אותו?')) {
+            switchAppTab('settings');
+            setTimeout(() => {
+                const inp = document.getElementById('settingsGeminiApiKey');
+                if (inp) inp.focus();
+            }, 200);
+        }
+        return false;
+    }
+
+    // --- כלי AI 1: סריקת תוכנית ורשימת אלומיניום מאדריכל ---
+    function openAiPlanScannerModal() {
+        if (!ensureGeminiKeyOrPrompt()) return;
+        const st = document.getElementById('aiPlanStatusBox');
+        if (st) st.style.display = 'none';
+        openModal('aiPlanScannerModal');
+    }
+
+    function onAiPlanFileSelected(input) {
+        const info = document.getElementById('aiPlanFileInfo');
+        aiPlanSelectedFile = (input && input.files && input.files[0]) ? input.files[0] : null;
+        if (info) {
+            if (aiPlanSelectedFile) {
+                const mb = (aiPlanSelectedFile.size / (1024 * 1024)).toFixed(2);
+                info.style.display = 'block';
+                info.textContent = `✅ קובץ נבחר: ${aiPlanSelectedFile.name} • ${mb} MB`;
+            } else {
+                info.style.display = 'none';
+                info.textContent = '';
+            }
+        }
+    }
+
+    function parseAiJsonResponse(rawText) {
+        let cleaned = String(rawText || '').trim();
+        cleaned = cleaned.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+        try {
+            return JSON.parse(cleaned);
+        } catch (e) {
+            const firstBrace = cleaned.indexOf('{');
+            const lastBrace = cleaned.lastIndexOf('}');
+            if (firstBrace !== -1 && lastBrace > firstBrace) {
+                return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+            }
+            throw new Error('לא הצלחנו לפענח את הרשימה בצורה מסודרת. נסה שוב עם תמונה חדה יותר.');
+        }
+    }
+
+    function getAiTypeHebrewLabel(typeCode) {
+        const map = {
+            sliding: 'חלון הזזה',
+            pocket: 'חלון כיס',
+            hinge: 'חלון ציר',
+            kipp: 'חלון קיפ',
+            tilt_turn: 'חלון דריי-קיפ',
+            fixed: 'חלון קבוע',
+            showcase: 'ויטרינה קבועה',
+            door: 'דלת כניסה / לובי',
+            shutter: 'תריס',
+            screen_roll: 'רשת',
+            pergola: 'פרגולה',
+            fence: 'גדר',
+            shower: 'מקלחון',
+            joker: 'פריט מותאם אישית'
+        };
+        return map[typeCode] || 'חלון הזזה';
+    }
+
+    async function runAiPlanScan() {
+        if (!ensureGeminiKeyOrPrompt()) return;
+        const textInput = (document.getElementById('aiPlanTextInput')?.value || '').trim();
+        const statusBox = document.getElementById('aiPlanStatusBox');
+        const resultsWrap = document.getElementById('aiPlanResultsWrap');
+        const runBtn = document.getElementById('aiPlanRunBtn');
+
+        if (!aiPlanSelectedFile && !textInput) {
+            showToast('אנא העלה תמונה / PDF או הדבק טקסט של הרשימה');
+            return;
+        }
+
+        if (statusBox) {
+            statusBox.style.display = 'block';
+            statusBox.style.background = '#eff6ff';
+            statusBox.style.color = '#1e40af';
+            statusBox.textContent = '⏳ סורק את התוכנית ומחלץ את כל הפתחים והמידות...';
+        }
+        if (resultsWrap) resultsWrap.style.display = 'none';
+        if (runBtn) runBtn.disabled = true;
+
+        try {
+            const systemInstruction = `אתה מומחה לאלומיניום ונגרות אלומיניום בישראל.
+נתח את התמונה / PDF / טקסט המצורף של תוכנית אדריכל או רשימת אלומיניום וחלץ את כל הפתחים והפריטים.
+החזר JSON תקין בלבד במבנה הבא:
+{
+  "summary": "משפט קצר בעברית המסכם כמה פתחים נמצאו ואם יש הערה חשובה",
+  "items": [
+    {
+      "roomLocation": "שם החדר או המיקום בעברית כמו סלון, ממד, מטבח, חדר הורים",
+      "type": "אחד מהערכים בלבד: sliding, pocket, hinge, kipp, tilt_turn, fixed, showcase, door, shutter, screen_roll, pergola, fence, shower, joker",
+      "profile": "שם פרופיל מתאים כמו קליל 7000 קלאסי, קליל 9000, קליל 4500 קלאסי, קליל 4300 בלגי, דלת 2000 פנל",
+      "w": 120,
+      "h": 120,
+      "qty": 1,
+      "glassType": "בידודית או טריפלקס או מחוסמת או שקופה",
+      "cbNet": false,
+      "cbMonoblock": false,
+      "itemNotes": "הערות חשובות כמו מספר כנפיים, ארגז תריס סמוי, חלוקה או זיגוג מיוחד"
+    }
+  ]
+}
+חוקים חשובים:
+- המר את כל המידות לסנטימטרים שלמים. אם כתוב 1.20 מטר כתוב 120. אם כתוב 1200 ממ כתוב 120.
+- אם מופיע תריס גלילה או תריס חשמלי לחלון, סמן cbMonoblock כ-true וציין בהערות.
+- אם מופיעה רשת יתושים לחלון, סמן cbNet כ-true.
+- אל תמציא פריטים שלא מופיעים במקור.`;
+
+            const parts = [{ text: systemInstruction }];
+            if (textInput) {
+                parts.push({ text: `טקסט והערות מהמשתמש:\n${textInput}` });
+            }
+            if (aiPlanSelectedFile) {
+                const filePart = await fileToBase64InlinePart(aiPlanSelectedFile);
+                parts.push(filePart);
+            }
+
+            const res = await callYehonatanGeminiAI(parts, true);
+            const parsed = parseAiJsonResponse(res.text);
+            const items = Array.isArray(parsed.items) ? parsed.items : [];
+            aiLastParsedPlanItems = items;
+
+            if (!items.length) {
+                if (statusBox) {
+                    statusBox.style.background = '#fefce8';
+                    statusBox.style.color = '#854d0e';
+                    statusBox.textContent = '⚠️ לא נמצאו פתחי אלומיניום ברורים בקובץ. נסה לצלם קרוב וחד יותר או להוסיף טקסט.';
+                }
+                return;
+            }
+
+            renderAiPlanPreviewList(parsed.summary || `נמצאו ${items.length} פריטים`, items);
+            if (statusBox) {
+                statusBox.style.background = '#dcfce7';
+                statusBox.style.color = '#166534';
+                statusBox.textContent = `✅ הסריקה הושלמה בהצלחה. בדוק את הרשימה ולחץ להוספה להצעה.`;
+            }
+            if (resultsWrap) resultsWrap.style.display = 'block';
+        } catch (err) {
+            if (statusBox) {
+                statusBox.style.background = '#fef2f2';
+                statusBox.style.color = '#991b1b';
+                statusBox.textContent = `❌ ${err.message || 'שגיאה בסריקת התוכנית'}`;
+            }
+        } finally {
+            if (runBtn) runBtn.disabled = false;
+        }
+    }
+
+    function renderAiPlanPreviewList(summary, items) {
+        const sumEl = document.getElementById('aiPlanSummaryText');
+        const listEl = document.getElementById('aiPlanItemsList');
+        if (sumEl) sumEl.textContent = summary;
+        if (!listEl) return;
+
+        listEl.innerHTML = items.map((it, idx) => {
+            const typeLbl = getAiTypeHebrewLabel(it.type);
+            const room = escapeHtml(it.roomLocation || `פתח ${idx + 1}`);
+            const prof = escapeHtml(it.profile || '');
+            const w = Number(it.w) || 0;
+            const h = Number(it.h) || 0;
+            const qty = Math.max(1, Number(it.qty) || 1);
+            const notes = escapeHtml(it.itemNotes || '');
+            const extras = [];
+            if (it.cbMonoblock) extras.push('תריס גלילה');
+            if (it.cbNet) extras.push('רשת');
+            if (it.glassType) extras.push(escapeHtml(it.glassType));
+
+            return `
+                <label style="display:flex; align-items:flex-start; gap:10px; background:white; border:1px solid #e2e8f0; border-radius:8px; padding:10px; margin-bottom:8px; cursor:pointer;">
+                    <input type="checkbox" class="ai-plan-item-chk" data-idx="${idx}" checked style="width:18px; height:18px; margin-top:2px; flex-shrink:0;">
+                    <div style="flex:1; font-size:13.5px;">
+                        <div style="font-weight:800; color:#1e293b;">${room} — ${typeLbl} × ${qty}</div>
+                        <div style="color:#475569; font-size:12.5px; margin-top:2px;">
+                            מידה: <strong>${w} × ${h} ס"מ</strong>${prof ? ` • פרופיל: ${prof}` : ''}${extras.length ? ` • ${extras.join(' • ')}` : ''}
+                        </div>
+                        ${notes ? `<div style="color:#64748b; font-size:12px; margin-top:3px;">הערה: ${notes}</div>` : ''}
+                    </div>
+                </label>
+            `;
+        }).join('');
+    }
+
+    function toggleAllAiPlanCheckboxes() {
+        const chks = Array.from(document.querySelectorAll('.ai-plan-item-chk'));
+        if (!chks.length) return;
+        const allChecked = chks.every(c => c.checked);
+        chks.forEach(c => { c.checked = !allChecked; });
+    }
+
+    function importSelectedAiPlanItems() {
+        const selectedIndices = Array.from(document.querySelectorAll('.ai-plan-item-chk:checked'))
+            .map(c => Number(c.dataset.idx))
+            .filter(i => !isNaN(i) && aiLastParsedPlanItems[i]);
+
+        if (!selectedIndices.length) {
+            showToast('בחר לפחות פריט אחד להוספה');
+            return;
+        }
+
+        const validTypes = new Set(['sliding', 'pocket', 'hinge', 'kipp', 'tilt_turn', 'fixed', 'showcase', 'door', 'shutter', 'screen_roll', 'pergola', 'fence', 'shower', 'joker']);
+
+        // בדיקה אם יש כרטיס בודד ריק לחלוטין שנוצר כברירת מחדל — אם כן נמלא אותו ראשון
+        let firstEmptyCard = null;
+        const existingCards = document.querySelectorAll('#itemsContainer .item-card');
+        if (existingCards.length === 1) {
+            const c = existingCards[0];
+            const wVal = (c.querySelector('.w-input')?.value || '').trim();
+            const hVal = (c.querySelector('.h-input')?.value || '').trim();
+            const pVal = (c.querySelector('.price-input')?.value || '').trim();
+            const rVal = (c.querySelector('.room-location')?.value || '').trim();
+            if (!wVal && !hVal && !pVal && !rVal) {
+                firstEmptyCard = c;
+            }
+        }
+
+        selectedIndices.forEach((idx, loopIdx) => {
+            const raw = aiLastParsedPlanItems[idx];
+            let card;
+            if (loopIdx === 0 && firstEmptyCard) {
+                card = firstEmptyCard;
+            } else {
+                addItem(true);
+                const cards = document.querySelectorAll('#itemsContainer .item-card');
+                card = cards[cards.length - 1];
+            }
+            if (!card) return;
+
+            const safeType = validTypes.has(raw.type) ? raw.type : 'sliding';
+            const cardData = {
+                type: safeType,
+                roomLocation: raw.roomLocation || '',
+                profile: raw.profile || '',
+                w: Number(raw.w) > 0 ? String(Math.round(Number(raw.w))) : '',
+                h: Number(raw.h) > 0 ? String(Math.round(Number(raw.h))) : '',
+                qty: Math.max(1, Number(raw.qty) || 1),
+                cbNet: !!raw.cbNet,
+                cbMonoblock: !!raw.cbMonoblock,
+                itemNotes: raw.itemNotes || ''
+            };
+
+            applyCardData(card, cardData);
+
+            // אם ה-AI החזיר סוג זכוכית שמופיע כאופציה ברשימה, נבחר אותו בעדינות
+            if (raw.glassType) {
+                const gSel = card.querySelector('.glass-type');
+                if (gSel) {
+                    const matchOpt = Array.from(gSel.options).find(o => o.value.includes(raw.glassType) || o.text.includes(raw.glassType));
+                    if (matchOpt) gSel.value = matchOpt.value;
+                }
+            }
+            if (typeof runEngineeringBodyguardForCard === 'function') {
+                runEngineeringBodyguardForCard(card);
+            }
+        });
+
+        calculateAll(false);
+        if (typeof scheduleLiveWorkingQuoteAutoSave === 'function') scheduleLiveWorkingQuoteAutoSave();
+        closeModal('aiPlanScannerModal');
+        showToast(`✅ נוספו ${selectedIndices.length} פריטים מתוכנית האדריכל להצעה`);
+    }
+
+    // --- כלי AI 2: בדיקת הצעת מפעל ויועץ תמחור ---
+    function openAiFactoryAdvisorModal() {
+        if (!ensureGeminiKeyOrPrompt()) return;
+        const st = document.getElementById('aiFactoryStatusBox');
+        if (st) st.style.display = 'none';
+        openModal('aiFactoryAdvisorModal');
+    }
+
+    function onAiFactoryFileSelected(input) {
+        const info = document.getElementById('aiFactoryFileInfo');
+        aiFactorySelectedFile = (input && input.files && input.files[0]) ? input.files[0] : null;
+        if (info) {
+            if (aiFactorySelectedFile) {
+                const mb = (aiFactorySelectedFile.size / (1024 * 1024)).toFixed(2);
+                info.style.display = 'block';
+                info.textContent = `✅ קובץ נבחר: ${aiFactorySelectedFile.name} • ${mb} MB`;
+            } else {
+                info.style.display = 'none';
+                info.textContent = '';
+            }
+        }
+    }
+
+    async function runAiFactoryAdvisor() {
+        if (!ensureGeminiKeyOrPrompt()) return;
+        const textInput = (document.getElementById('aiFactoryTextInput')?.value || '').trim();
+        const profitPct = Number(document.getElementById('aiFactoryProfitMargin')?.value) || 35;
+        const installEst = Number(document.getElementById('aiFactoryInstallEstimate')?.value) || 0;
+        const vatPct = typeof getAppVatPercent === 'function' ? getAppVatPercent() : 18;
+        const statusBox = document.getElementById('aiFactoryStatusBox');
+        const resultWrap = document.getElementById('aiFactoryResultWrap');
+        const resultBody = document.getElementById('aiFactoryResultBody');
+        const runBtn = document.getElementById('aiFactoryRunBtn');
+
+        if (!aiFactorySelectedFile && !textInput) {
+            showToast('אנא העלה צילום / PDF של הצעת המפעל או הדבק טקסט');
+            return;
+        }
+
+        if (statusBox) {
+            statusBox.style.display = 'block';
+            statusBox.style.background = '#eff6ff';
+            statusBox.style.color = '#1e40af';
+            statusBox.textContent = '⏳ בודק את הצעת המפעל, מאתר חוסרים ומחשב תמחור מומלץ...';
+        }
+        if (resultWrap) resultWrap.style.display = 'none';
+        if (runBtn) runBtn.disabled = true;
+
+        try {
+            const promptText = `אתה יועץ תמחור ובקרת איכות מנוסה לקבלן אלומיניום בישראל.
+נתח את הצעת המחיר מהמפעל המצורפת וספק תשובה ברורה, תכליתית ומסודרת בעברית, ללא סוגריים מיותרים.
+
+נתוני העסק לחישוב:
+- אחוז רווח רצוי של הקבלן: ${profitPct}%
+- עלות התקנה והובלה משוערת שהקבלן הזין: ${installEst > 0 ? installEst + ' ש"ח' : 'לא הוזנה'}
+- שיעור מע"מ נוכחי: ${vatPct}%
+
+בנה את התשובה בדיוק לפי 4 הכותרות הבאות:
+1. סיכום הצעת המפעל
+פרט בקצרה את הסעיפים המרכזיים, סך עלות המפעל לפני מע"מ וסך עלות כולל מע"מ.
+
+2. בדיקת חוסרים ואותיות קטנות
+ציין בבירור האם כלול או חסר: זכוכיות, תריסים ומנועים, רשתות, פרזול, הובלה, מנוף, התקנה, פירוק ומע"מ.
+
+3. בדיקת סבירות מחירים והערות מקצועיות
+האם יש סעיף שנראה יקר מדי, זול באופן חשוד, או מפרט טכני שכדאי לוודא מול המפעל לפני הזמנה.
+
+4. המלצת תמחור ללקוח
+חשב והצג בצורה ברורה:
+- עלות בסיס לקבלן כולל התקנה אם הוזנה
+- מחיר מומלץ ללקוח לפני מע"מ לפי ${profitPct}% רווח
+- מחיר מומלץ ללקוח כולל ${vatPct}% מע"מ
+- רווח צפוי משוער בשקלים.`;
+
+            const parts = [{ text: promptText }];
+            if (textInput) {
+                parts.push({ text: `טקסט מהצעת המפעל:\n${textInput}` });
+            }
+            if (aiFactorySelectedFile) {
+                const filePart = await fileToBase64InlinePart(aiFactorySelectedFile);
+                parts.push(filePart);
+            }
+
+            const res = await callYehonatanGeminiAI(parts, false);
+            if (resultBody) resultBody.textContent = res.text;
+            if (resultWrap) resultWrap.style.display = 'block';
+            if (statusBox) {
+                statusBox.style.background = '#dcfce7';
+                statusBox.style.color = '#166534';
+                statusBox.textContent = `✅ הניתוח הושלם בהצלחה בעזרת ${res.model}.`;
+            }
+        } catch (err) {
+            if (statusBox) {
+                statusBox.style.background = '#fef2f2';
+                statusBox.style.color = '#991b1b';
+                statusBox.textContent = `❌ ${err.message || 'שגיאה בניתוח הצעת המפעל'}`;
+            }
+        } finally {
+            if (runBtn) runBtn.disabled = false;
+        }
+    }
+
+    function copyAiFactoryResult() {
+        const txt = document.getElementById('aiFactoryResultBody')?.textContent || '';
+        if (!txt) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(() => showToast('הסיכום הועתק ללוח')).catch(() => showToast('לא ניתן להעתיק אוטומטית'));
+        }
     }
 
     // --- רישום Service Worker עם עדכון אוטומטי ללא צורך בניקוי מטמון ---
