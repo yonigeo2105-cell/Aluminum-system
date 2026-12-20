@@ -1819,7 +1819,7 @@
         <!-- 3.5 חיבור AI חכם של גוגל -->
         <div style="background:#f5f3ff; border:1px solid #c4b5fd; border-radius:12px; padding:14px; margin-bottom:14px;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-                <div style="font-weight:800; color:#4c1d95;">🤖 חיבור AI חכם של גוגל • גרסה v5</div>
+                <div style="font-weight:800; color:#4c1d95;">🤖 חיבור AI חכם של גוגל • גרסה v6</div>
                 <span id="settingsGeminiStatusBadge" style="font-size:12px; font-weight:700; padding:3px 9px; border-radius:20px; background:#ede9fe; color:#5b21b6;">⚪ לא הוגדר מפתח</span>
             </div>
             <p style="font-size:12.5px; color:#4a5568; margin:0 0 10px 0;">
@@ -2048,6 +2048,7 @@
             <p style="margin:0 0 10px 0; font-size:13px; color:#2d3748; line-height:1.45;">
                 שלח ללקוח קישור ייעודי בוואטסאפ. כשהלקוח יפתח את הקישור בנייד שלו, תוצג לו <strong>רק הצעת המחיר</strong> (ללא גישה למערכת הניהול שלך), הוא יוכל לחתום באצבע על המסך, לשמור PDF חתום ולהחזיר לך אישור חתום בוואטסאפ.
             </p>
+            <div id="cloudOrderLinkStatus" style="font-size:12.5px; font-weight:700; color:#22543d; margin-bottom:6px;">⏳ יוצר קישור ענן קצר ומעקב הזמנה...</div>
             <input type="text" id="remoteSignUrlInput" readonly dir="ltr" style="font-size:12px; background:#fff; margin-bottom:8px; color:#4a5568;">
             <div class="row">
                 <button type="button" class="btn-login" style="background:var(--whatsapp); margin:0; flex:1.4;" onclick="sendRemoteSignWhatsapp()">💬 שלח ללקוח לחתימה בוואטסאפ</button>
@@ -2074,6 +2075,8 @@
 <!-- מסך פורטל לקוח לחתימה מרחוק (מוצג אך ורק כשלקוח פותח קישור חתימה) -->
 <div id="clientPortalScreen">
     <div class="card" style="border-top: 4px solid var(--primary);">
+        <div id="clientOrderTrackerBox" style="display:none; margin-bottom:18px; background:#F8FAFC; border:1px solid #DCE3EE; border-radius:14px; padding:16px;"></div>
+        <div id="clientRatingReviewBox" style="display:none; margin-bottom:18px; background:#FFFDF5; border:1.5px solid #E2C06D; border-radius:14px; padding:16px;"></div>
         <div id="clientPortalQuoteView"></div>
 
         <div id="clientPortalSignSection" style="margin-top:20px; background:#f8fafc; border:2px solid var(--primary-light); border-radius:14px; padding:16px;">
@@ -6492,11 +6495,14 @@
                         <span style="color:${balance > 0 ? 'var(--danger)' : '#22543d'}; font-weight:700;">יתרה לגבייה: ${balance.toLocaleString('he-IL')} ₪</span>
                     </div>
 
+                    ${j.clientRating ? `<div style="margin-top:8px; background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:9px 12px; font-size:13px; color:#78350f;"><strong>⭐ דירוג לקוח: ${'★'.repeat(Math.min(5, Number(j.clientRating) || 0))} (${j.clientRating}/5)</strong>${j.clientReview ? `<div style="margin-top:3px; color:#1f2937;">"${escapeHtml(j.clientReview)}"</div>` : ''}</div>` : ''}
                     <div class="quick-actions-bar" style="justify-content:space-between; margin-bottom:0; margin-top:10px;">
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
                             <button type="button" class="btn-mini-action" style="background:var(--primary); color:white; border-color:var(--primary);" onclick="openJobDetailModal('${j.id}')">📐 מידות ייצור, כרטיס מתקין ותשלומים</button>
                             <button type="button" class="btn-mini-action" style="background:#ebf4ff; color:#2c5282; border-color:#90cdf9;" onclick="openFactorySpecSheetFromJob('${j.id}')">🏭 שרטוטים ומפרט למפעל</button>
                             <button type="button" class="btn-mini-action" style="background:#f0fff4; color:#22543d; border-color:#68d391;" onclick="openJobCompletionModal('${j.id}')">🎉 סיום עבודה, אחריות והמלצה</button>
+                            <button type="button" class="btn-mini-action" style="background:#eef2ff; color:#333A53; border-color:#c7d2fe;" onclick="shareCloudOrderTrackerFromJob('${j.id}')">🔗 קישור מעקב ללקוח</button>
+                            ${j.cloudOrderId ? `<button type="button" class="btn-mini-action" style="background:#fefce8; color:#854d0e; border-color:#fde047;" onclick="pullCloudUpdatesForJob('${j.id}')">🔄 בדוק חתימה ודירוג</button>` : ''}
                             <button type="button" class="btn-mini-action" style="background:#fffaf0; color:#c05621; border-color:#fbd38d;" onclick="loadJobFromWorkLogForEdit('${j.id}')">✏️ טען לעריכה וחתימה מחדש</button>
                             ${j.phone ? `<a href="tel:${cleanPhone}" class="btn-mini-action">📞 חיוג</a>` : ''}
                             ${intlPhone ? `<a href="https://wa.me/${intlPhone}" target="_blank" class="btn-mini-action" style="background:#f0fff4; color:#22543d; border-color:#9ae6b4;">💬 וואטסאפ</a>` : ''}
@@ -6517,6 +6523,9 @@
         saveWorkLogJobs(jobs);
         renderWorkLogList();
         showToast("כרטיס העבודה עודכן");
+        if (job.cloudOrderId && (field === 'status' || field === 'targetDate')) {
+            syncWorkJobStatusToCloud(job).catch(() => {});
+        }
     }
 
     function deleteWorkJob(jobId) {
@@ -7193,10 +7202,15 @@
         const payload = buildCompactShareableQuotePayload();
         const encoded = encodeUtf8Base64Url(payload);
         const baseUrl = window.location.origin + window.location.pathname;
-        const shareUrl = `${baseUrl}?q=${encoded}`;
+        const fallbackUrl = `${baseUrl}?q=${encoded}`;
 
         const urlInp = document.getElementById('remoteSignUrlInput');
-        if (urlInp) urlInp.value = shareUrl;
+        const stEl = document.getElementById('cloudOrderLinkStatus');
+        if (urlInp) urlInp.value = fallbackUrl;
+        if (stEl) {
+            stEl.textContent = '⏳ יוצר קישור ענן קצר עם מעקב סטטוס ודירוג...';
+            stEl.style.color = '#1e40af';
+        }
 
         const nameInp = document.getElementById('localSignerName');
         if (nameInp) nameInp.value = document.getElementById('clientName').value || '';
@@ -7205,6 +7219,23 @@
 
         document.getElementById('signatureHubModal').style.display = 'flex';
         setTimeout(() => initSignPadCanvas('localSignPad'), 60);
+
+        publishQuoteToFirebaseCloud(payload).then(res => {
+            if (res && res.orderId) {
+                window.activePendingCloudOrderId = res.orderId;
+                const shortUrl = `${baseUrl}?order=${res.orderId}`;
+                if (urlInp) urlInp.value = shortUrl;
+                if (stEl) {
+                    stEl.textContent = '☁️ קישור ענן קצר מוכן — כולל חתימה, מעקב הזמנה ודירוג';
+                    stEl.style.color = '#166534';
+                }
+            }
+        }).catch(() => {
+            if (stEl) {
+                stEl.textContent = 'קישור חתימה מוכן לשליחה';
+                stEl.style.color = '#475569';
+            }
+        });
     }
 
     function copyRemoteSignLink() {
@@ -7392,6 +7423,17 @@
         document.getElementById('printArea').innerHTML = signedDocHtml;
         document.getElementById('clientPortalSignSection').style.display = 'none';
         document.getElementById('remoteSignedSuccessBox').style.display = 'block';
+        if (window.activeCloudOrderToken) {
+            saveClientSignatureToFirebaseCloud(window.activeCloudOrderToken, activeRemoteSignatureObj).then(() => {
+                renderClientOrderTracker({
+                    status: 'measure',
+                    signed: true,
+                    signerName: activeRemoteSignatureObj.name,
+                    signedAt: activeRemoteSignatureObj.signedAt,
+                    targetDate: ''
+                });
+            }).catch(() => {});
+        }
         showToast("ההצעה נחתמה בהצלחה!");
     }
 
@@ -7417,7 +7459,7 @@
         msg += `שם החותם: *${s.name}*${s.idNum ? ` (ת.ז. ${s.idNum})` : ''}\n`;
         msg += `תאריך ושעת חתימה: ${s.signedAt}\n\n`;
         msg += `לקליטת ההצעה החתומה ביומן העבודה לחץ כאן:\n${returnUrl}`;
-        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+        window.open(`https://wa.me/972548988777?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -7425,10 +7467,18 @@
         if (typeof updateSuppliersBadge === 'function') updateSuppliersBadge();
         const params = new URLSearchParams(window.location.search);
         const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#\??/, ''));
+        const cloudOrderParam = params.get('order') || hashParams.get('order');
         const clientQuoteParam = params.get('q') || params.get('clientquote') || hashParams.get('q') || hashParams.get('clientquote');
         const signedConfirmParam = params.get('s') || params.get('signedconfirm') || hashParams.get('s') || hashParams.get('signedconfirm');
 
-        if (clientQuoteParam !== null && clientQuoteParam !== undefined && clientQuoteParam !== '') {
+        if (cloudOrderParam && /^ord_[a-zA-Z0-9]{12,40}$/.test(cloudOrderParam)) {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'none';
+            document.getElementById('bottomNav').style.display = 'none';
+            const portal = document.getElementById('clientPortalScreen');
+            portal.style.display = 'block';
+            openCloudClientOrderPortal(cloudOrderParam);
+        } else if (clientQuoteParam !== null && clientQuoteParam !== undefined && clientQuoteParam !== '') {
             // הסתרה מיידית ומוחלטת של מסך הסיסמה לפני פענוח הנתונים כדי שלקוח לעולם לא יראה מסך כניסה
             document.getElementById('loginScreen').style.display = 'none';
             document.getElementById('mainApp').style.display = 'none';
@@ -9908,6 +9958,7 @@
 
     function getAiTypeHebrewLabel(typeCode) {
         const map = {
+            unspecified: 'לא צוין בתוכנית',
             sliding: 'חלון הזזה',
             pocket: 'חלון כיס',
             hinge: 'חלון ציר',
@@ -9923,7 +9974,7 @@
             shower: 'מקלחון',
             joker: 'פריט מותאם אישית'
         };
-        return map[typeCode] || 'חלון הזזה';
+        return map[typeCode] || 'לא צוין בתוכנית';
     }
 
     async function runAiPlanScan() {
@@ -9956,7 +10007,7 @@
   "items": [
     {
       "roomLocation": "שם החדר והחזית בעברית כמו סלון, חדר הורים, מטבח, חדר שינה 1, שירותי אורחים",
-      "type": "אחד מהערכים בלבד: sliding, pocket, hinge, kipp, tilt_turn, fixed, showcase, door, shutter, screen_roll, pergola, fence, shower, joker",
+      "type": "אם סוג הפתח לא כתוב במפורש בתוכנית כתוב unspecified. רק אם כתוב במפורש או מצויר כדלת כתוב אחד מהערכים: sliding, pocket, hinge, kipp, tilt_turn, fixed, showcase, door, shutter, screen_roll, pergola, fence, shower, joker",
       "profile": "",
       "w": 120,
       "h": 100,
@@ -9969,6 +10020,7 @@
   ]
 }
 חוקים קריטיים שאסור להפר:
+- אל תמציא סוג חלון או פתיחה! אם בתוכנית מצויר פתח חלון רגיל ולא כתוב במפורש הזזה / קיפ / דריי-קיפ / ציר / קבוע, חובה להחזיר "type": "unspecified".
 - אל תמציא פרופיל אלומיניום בשום אופן! אם שם הפרופיל לא כתוב במפורש בתוכנית, השאר "profile": "" ריק לגמרי.
 - אל תמציא סוג זכוכית אם לא כתוב במפורש — השאר "glassType": "" ריק.
 - השתמש בסימוני UK גובה סף ו-HK גובה פתח בתוכניות ישראליות. גובה הפתח h הוא הערך של HK.
@@ -10031,8 +10083,26 @@
         if (sumEl) sumEl.textContent = summary;
         if (!listEl) return;
 
+        const typeOptions = [
+            ['unspecified', 'לא צוין בתוכנית — בחר סוג מוצר'],
+            ['sliding', 'חלון הזזה'],
+            ['pocket', 'חלון כיס'],
+            ['hinge', 'חלון ציר'],
+            ['kipp', 'חלון קיפ'],
+            ['tilt_turn', 'חלון דריי-קיפ'],
+            ['fixed', 'חלון קבוע'],
+            ['showcase', 'ויטרינה קבועה'],
+            ['door', 'דלת כניסה / לובי'],
+            ['shutter', 'תריס'],
+            ['screen_roll', 'רשת'],
+            ['pergola', 'פרגולה'],
+            ['fence', 'גדר'],
+            ['shower', 'מקלחון'],
+            ['joker', 'פריט מותאם אישית']
+        ];
+
         listEl.innerHTML = items.map((it, idx) => {
-            const typeLbl = getAiTypeHebrewLabel(it.type);
+            const curType = typeOptions.some(o => o[0] === it.type) ? it.type : 'unspecified';
             const room = escapeHtml(it.roomLocation || `פתח ${idx + 1}`);
             const prof = escapeHtml(it.profile || '');
             const w = Number(it.w) || 0;
@@ -10043,18 +10113,23 @@
             if (it.cbMonoblock) extras.push('תריס גלילה');
             if (it.cbNet) extras.push('רשת');
             if (it.glassType) extras.push(escapeHtml(it.glassType));
+            const optsHtml = typeOptions.map(([val, lbl]) => `<option value="${val}" ${val === curType ? 'selected' : ''}>${lbl}</option>`).join('');
+            const dimLabel = (w > 0 && h > 0) ? `${w} × ${h} ס"מ` : (w > 0 ? `רוחב ${w} • גובה חסר` : (h > 0 ? `רוחב חסר • גובה ${h}` : 'מידה חסרה לבדיקה'));
 
             return `
-                <label style="display:flex; align-items:flex-start; gap:10px; background:white; border:1px solid #e2e8f0; border-radius:8px; padding:10px; margin-bottom:8px; cursor:pointer;">
-                    <input type="checkbox" class="ai-plan-item-chk" data-idx="${idx}" checked style="width:18px; height:18px; margin-top:2px; flex-shrink:0;">
+                <div style="display:flex; align-items:flex-start; gap:10px; background:white; border:1px solid #e2e8f0; border-radius:8px; padding:10px; margin-bottom:8px;">
+                    <input type="checkbox" class="ai-plan-item-chk" data-idx="${idx}" checked style="width:18px; height:18px; margin-top:4px; flex-shrink:0;">
                     <div style="flex:1; font-size:13.5px;">
-                        <div style="font-weight:800; color:#1e293b;">${room} — ${typeLbl} × ${qty}</div>
-                        <div style="color:#475569; font-size:12.5px; margin-top:2px;">
-                            מידה: <strong>${w} × ${h} ס"מ</strong>${prof ? ` • פרופיל: ${prof}` : ''}${extras.length ? ` • ${extras.join(' • ')}` : ''}
+                        <div style="font-weight:800; color:#1e293b; margin-bottom:4px;">${room} × ${qty}</div>
+                        <select class="ai-plan-type-select" data-idx="${idx}" style="width:100%; padding:7px 8px; font-size:13px; margin-bottom:5px; border:1px solid ${curType === 'unspecified' ? '#dd6b20' : '#cbd5e0'}; background:${curType === 'unspecified' ? '#fffaf0' : '#f8fafc'}; border-radius:7px; font-weight:700;">
+                            ${optsHtml}
+                        </select>
+                        <div style="color:#475569; font-size:12.5px;">
+                            מידה: <strong>${dimLabel}</strong>${prof ? ` • פרופיל: ${prof}` : ''}${extras.length ? ` • ${extras.join(' • ')}` : ''}
                         </div>
                         ${notes ? `<div style="color:#64748b; font-size:12px; margin-top:3px;">הערה: ${notes}</div>` : ''}
                     </div>
-                </label>
+                </div>
             `;
         }).join('');
     }
@@ -10078,7 +10153,6 @@
 
         const validTypes = new Set(['sliding', 'pocket', 'hinge', 'kipp', 'tilt_turn', 'fixed', 'showcase', 'door', 'shutter', 'screen_roll', 'pergola', 'fence', 'shower', 'joker']);
 
-        // בדיקה אם יש כרטיס בודד ריק לחלוטין שנוצר כברירת מחדל — אם כן נמלא אותו ראשון
         let firstEmptyCard = null;
         const existingCards = document.querySelectorAll('#itemsContainer .item-card');
         if (existingCards.length === 1) {
@@ -10094,6 +10168,9 @@
 
         selectedIndices.forEach((idx, loopIdx) => {
             const raw = aiLastParsedPlanItems[idx];
+            const selEl = document.querySelector(`.ai-plan-type-select[data-idx="${idx}"]`);
+            const chosenType = selEl ? selEl.value : raw.type;
+
             let card;
             if (loopIdx === 0 && firstEmptyCard) {
                 card = firstEmptyCard;
@@ -10104,7 +10181,9 @@
             }
             if (!card) return;
 
-            const safeType = validTypes.has(raw.type) ? raw.type : 'sliding';
+            const isUnspecified = !validTypes.has(chosenType);
+            const safeType = isUnspecified ? 'joker' : chosenType;
+            const notePrefix = isUnspecified ? 'סוג פתח טרם נבחר • ' : '';
             const cardData = {
                 type: safeType,
                 roomLocation: raw.roomLocation || '',
@@ -10114,12 +10193,18 @@
                 qty: Math.max(1, Number(raw.qty) || 1),
                 cbNet: !!raw.cbNet,
                 cbMonoblock: !!raw.cbMonoblock,
-                itemNotes: raw.itemNotes || ''
+                itemNotes: notePrefix + (raw.itemNotes || '')
             };
 
             applyCardData(card, cardData);
+            if (isUnspecified) {
+                const jDesc = card.querySelector('.joker-desc');
+                if (jDesc) {
+                    const dimTxt = (cardData.w || cardData.h) ? ` ${cardData.w || '?'}×${cardData.h || '?'} ס"מ` : '';
+                    jDesc.value = `פתח ${cardData.roomLocation || ''}${dimTxt}`.trim();
+                }
+            }
 
-            // אם ה-AI החזיר סוג זכוכית שמופיע כאופציה ברשימה, נבחר אותו בעדינות
             if (raw.glassType) {
                 const gSel = card.querySelector('.glass-type');
                 if (gSel) {
@@ -10135,7 +10220,7 @@
         calculateAll(false);
         if (typeof scheduleLiveWorkingQuoteAutoSave === 'function') scheduleLiveWorkingQuoteAutoSave();
         closeModal('aiPlanScannerModal');
-        showToast(`✅ נוספו ${selectedIndices.length} פריטים מתוכנית האדריכל להצעה`);
+        showToast(`נוספו ${selectedIndices.length} פריטים מהתוכנית להצעה`);
     }
 
     // --- כלי AI 2: בדיקת הצעת מפעל ויועץ תמחור ---
@@ -10262,6 +10347,408 @@
         if (!txt) return;
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(txt).then(() => showToast('הסיכום הועתק ללוח')).catch(() => showToast('לא ניתן להעתיק אוטומטית'));
+        }
+    }
+
+    // =========================================================================
+    // --- Firebase Cloud Firestore: חתימה מרחוק, מעקב הזמנה, דירוג והמלצה ---
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyAa8wzsZf8Fy644C_1bAl__5i3Y8SCrd2k",
+        authDomain: "yehonatan-aluminum.firebaseapp.com",
+        projectId: "yehonatan-aluminum",
+        storageBucket: "yehonatan-aluminum.firebasestorage.app",
+        messagingSenderId: "89499601536",
+        appId: "1:89499601536:web:a278635246d44337787465"
+    };
+    const FIRESTORE_BASE_URL = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents`;
+    window.activeCloudOrderToken = '';
+    window.activePendingCloudOrderId = '';
+    let selectedClientRatingStars = 0;
+
+    function generateCloudOrderToken() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+        const arr = new Uint8Array(20);
+        if (window.crypto && window.crypto.getRandomValues) {
+            window.crypto.getRandomValues(arr);
+        } else {
+            for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+        }
+        let token = 'ord_';
+        for (let i = 0; i < arr.length; i++) token += chars[arr[i] % chars.length];
+        return token;
+    }
+
+    function toFsValue(val) {
+        if (val === null || val === undefined) return { nullValue: null };
+        if (typeof val === 'boolean') return { booleanValue: val };
+        if (typeof val === 'number') return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
+        return { stringValue: String(val) };
+    }
+
+    function fromFsFields(fields) {
+        const out = {};
+        if (!fields) return out;
+        Object.keys(fields).forEach(k => {
+            const v = fields[k];
+            if ('stringValue' in v) out[k] = v.stringValue;
+            else if ('booleanValue' in v) out[k] = v.booleanValue;
+            else if ('integerValue' in v) out[k] = Number(v.integerValue);
+            else if ('doubleValue' in v) out[k] = Number(v.doubleValue);
+            else out[k] = '';
+        });
+        return out;
+    }
+
+    async function firestorePatchOrder(orderId, obj) {
+        const fields = {};
+        const maskParams = [];
+        Object.keys(obj).forEach(k => {
+            fields[k] = toFsValue(obj[k]);
+            maskParams.push(`updateMask.fieldPaths=${encodeURIComponent(k)}`);
+        });
+        const url = `${FIRESTORE_BASE_URL}/orders/${encodeURIComponent(orderId)}?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}&${maskParams.join('&')}`;
+        const resp = await fetch(url, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fields })
+        });
+        if (!resp.ok) {
+            const txt = await resp.text().catch(() => '');
+            throw new Error(`Firestore PATCH ${resp.status}: ${txt}`);
+        }
+        return await resp.json();
+    }
+
+    async function firestoreGetOrder(orderId) {
+        const url = `${FIRESTORE_BASE_URL}/orders/${encodeURIComponent(orderId)}?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
+        const resp = await fetch(url, { method: 'GET', cache: 'no-store' });
+        if (!resp.ok) throw new Error(`Firestore GET ${resp.status}`);
+        const doc = await resp.json();
+        return fromFsFields(doc.fields);
+    }
+
+    async function publishQuoteToFirebaseCloud(payload) {
+        const orderId = generateCloudOrderToken();
+        const nowIso = new Date().toISOString();
+        const docData = {
+            quoteNumber: String(payload.qn || ''),
+            clientName: String(payload.c || 'לקוח'),
+            clientPhone: String(payload.ph || ''),
+            quoteJson: JSON.stringify(payload),
+            status: 'awaiting_signature',
+            signed: false,
+            signerName: '',
+            signerId: '',
+            signedAt: '',
+            signatureDataUrl: '',
+            targetDate: '',
+            rating: 0,
+            reviewText: '',
+            reviewedAt: '',
+            createdAt: nowIso,
+            updatedAt: nowIso
+        };
+        await firestorePatchOrder(orderId, docData);
+        // קישור מזהה הענן להצעה בארכיון או לעבודה הפעילה אם קיימת
+        if (payload.jid) {
+            const jobs = getWorkLogJobs();
+            const job = jobs.find(j => j.id === payload.jid);
+            if (job) {
+                job.cloudOrderId = orderId;
+                saveWorkLogJobs(jobs);
+            }
+        }
+        return { orderId };
+    }
+
+    async function saveClientSignatureToFirebaseCloud(orderId, sigObj) {
+        await firestorePatchOrder(orderId, {
+            signed: true,
+            status: 'measure',
+            signerName: sigObj.name || '',
+            signerId: sigObj.idNum || '',
+            signedAt: sigObj.signedAt || new Date().toLocaleString('he-IL'),
+            signatureDataUrl: sigObj.img || '',
+            updatedAt: new Date().toISOString()
+        });
+    }
+
+    async function syncWorkJobStatusToCloud(job) {
+        if (!job || !job.cloudOrderId) return;
+        await firestorePatchOrder(job.cloudOrderId, {
+            status: job.status || 'measure',
+            targetDate: job.targetDate || '',
+            updatedAt: new Date().toISOString()
+        });
+        showToast('סטטוס ההזמנה עודכן גם אצל הלקוח');
+    }
+
+    async function shareCloudOrderTrackerFromJob(jobId) {
+        const jobs = getWorkLogJobs();
+        const job = jobs.find(j => j.id === jobId);
+        if (!job) return;
+
+        let orderId = job.cloudOrderId || '';
+        if (!orderId) {
+            showToast('יוצר קישור מעקב הזמנה בענן...');
+            try {
+                orderId = generateCloudOrderToken();
+                const miniPayload = {
+                    c: job.client || 'לקוח',
+                    ph: job.phone || '',
+                    qd: job.date || '',
+                    qn: job.qNum || '',
+                    ins: 0,
+                    dis: 0,
+                    nt: job.notes || '',
+                    jid: job.id,
+                    it: (job.items || []).map(it => ({
+                        t: it.title || it.type || 'פריט',
+                        d: it.dims || '',
+                        q: it.qty || 1,
+                        p: it.price || 0,
+                        tot: (Number(it.price) || 0) * (Number(it.qty) || 1),
+                        s: it.spec || ''
+                    }))
+                };
+                await firestorePatchOrder(orderId, {
+                    quoteNumber: String(job.qNum || ''),
+                    clientName: String(job.client || 'לקוח'),
+                    clientPhone: String(job.phone || ''),
+                    quoteJson: JSON.stringify(miniPayload),
+                    status: job.status || 'measure',
+                    signed: true,
+                    signerName: job.client || '',
+                    signedAt: job.date || '',
+                    targetDate: job.targetDate || '',
+                    rating: Number(job.clientRating) || 0,
+                    reviewText: job.clientReview || '',
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                });
+                job.cloudOrderId = orderId;
+                saveWorkLogJobs(jobs);
+                renderWorkLogList();
+            } catch (e) {
+                showToast('שגיאה ביצירת קישור הענן. ודא שחוקי Firestore מוגדרים.');
+                return;
+            }
+        }
+
+        const baseUrl = window.location.origin + window.location.pathname;
+        const link = `${baseUrl}?order=${orderId}`;
+        const rawPhone = (job.phone || '').replace(/\D/g, '');
+        const intlPhone = rawPhone.length >= 9 ? (rawPhone.startsWith('0') ? '972' + rawPhone.slice(1) : rawPhone) : '';
+        const msg = `שלום ${job.client || ''},\nמצורף קישור אישי למעקב אחר סטטוס ההזמנה שלך אצל *יהונתן אלומיניום*:\n${link}`;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(link).catch(() => {});
+        }
+        const waUrl = intlPhone ? `https://wa.me/${intlPhone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        window.open(waUrl, '_blank');
+        showToast('קישור מעקב הלקוח הועתק ונפתח בוואטסאפ');
+    }
+
+    async function pullCloudUpdatesForJob(jobId) {
+        const jobs = getWorkLogJobs();
+        const job = jobs.find(j => j.id === jobId);
+        if (!job || !job.cloudOrderId) return;
+        showToast('בודק עדכונים מהענן...');
+        try {
+            const data = await firestoreGetOrder(job.cloudOrderId);
+            let updatedMsg = [];
+            if (data.signed && !job.cloudSignedSynced) {
+                job.cloudSignedSynced = true;
+                updatedMsg.push(`חתימה מאת ${data.signerName || job.client}`);
+            }
+            if (Number(data.rating) > 0) {
+                job.clientRating = Number(data.rating);
+                job.clientReview = data.reviewText || '';
+                updatedMsg.push(`דירוג ${data.rating}/5 כוכבים`);
+            }
+            saveWorkLogJobs(jobs);
+            renderWorkLogList();
+            showToast(updatedMsg.length ? `התקבל מהענן: ${updatedMsg.join(' • ')}` : 'אין עדכון חדש מהלקוח כרגע');
+        } catch (e) {
+            showToast('לא ניתן היה למשוך עדכון כרגע');
+        }
+    }
+
+    // --- פורטל לקוח 3 שלבים: חתימה -> מעקב סטטוס -> דירוג והמלצה ---
+    async function openCloudClientOrderPortal(orderId) {
+        window.activeCloudOrderToken = orderId;
+        const quoteView = document.getElementById('clientPortalQuoteView');
+        const signSec = document.getElementById('clientPortalSignSection');
+        const successBox = document.getElementById('remoteSignedSuccessBox');
+        const trackerBox = document.getElementById('clientOrderTrackerBox');
+        const ratingBox = document.getElementById('clientRatingReviewBox');
+
+        if (signSec) signSec.style.display = 'none';
+        if (successBox) successBox.style.display = 'none';
+        if (trackerBox) trackerBox.style.display = 'none';
+        if (ratingBox) ratingBox.style.display = 'none';
+        if (quoteView) {
+            quoteView.innerHTML = `<div style="text-align:center; padding:36px 16px; color:#333A53; font-weight:700;">⏳ טוען את פרטי ההזמנה שלך מיהונתן אלומיניום...</div>`;
+        }
+
+        try {
+            const data = await firestoreGetOrder(orderId);
+            let payload = null;
+            try { payload = JSON.parse(data.quoteJson || '{}'); } catch (e) { payload = {}; }
+            activeRemoteQuotePayload = payload;
+
+            const sigObj = data.signed ? {
+                name: data.signerName || data.clientName || '',
+                idNum: data.signerId || '',
+                signedAt: data.signedAt || '',
+                img: data.signatureDataUrl || ''
+            } : null;
+
+            const docHtml = buildClientQuoteDocumentHtml(payload, sigObj);
+            if (quoteView) quoteView.innerHTML = docHtml;
+            document.getElementById('printArea').innerHTML = docHtml;
+
+            if (!data.signed) {
+                if (signSec) signSec.style.display = 'block';
+                const nameInp = document.getElementById('remoteSignerName');
+                if (nameInp) nameInp.value = payload.c || data.clientName || '';
+                setTimeout(() => initSignPadCanvas('remoteSignPad'), 100);
+            } else {
+                renderClientOrderTracker(data);
+                if (data.status === 'installed' || data.status === 'done') {
+                    renderClientRatingReviewBox(data);
+                }
+            }
+        } catch (err) {
+            if (quoteView) {
+                quoteView.innerHTML = `
+                    <div style="text-align:center; padding:30px 16px;">
+                        <h3 style="color:#333A53; margin:0 0 8px 0;">לא נמצאה הזמנה תואמת</h3>
+                        <p style="color:#647087; font-size:14px; margin:0;">ודא שנכנסת לקישור המלא שנשלח אליך מיהונתן אלומיניום, או פנה אלינו בטלפון 054-898-8777.</p>
+                    </div>
+                `;
+            }
+        }
+    }
+
+    function renderClientOrderTracker(data) {
+        const box = document.getElementById('clientOrderTrackerBox');
+        if (!box) return;
+        const steps = [
+            { key: 'signed', label: 'הזמנה אושרה ונחתמה' },
+            { key: 'measure', label: 'מדידות סופיות' },
+            { key: 'prod', label: 'בייצור במפעל' },
+            { key: 'ready', label: 'מוכן להתקנה' },
+            { key: 'done', label: 'הותקן והושלם' }
+        ];
+        const statusToIndex = {
+            awaiting_signature: -1,
+            signed: 0,
+            measure: 1,
+            prod: 2,
+            ready: 3,
+            installed: 4,
+            done: 4
+        };
+        const curIdx = statusToIndex[data.status] !== undefined ? statusToIndex[data.status] : 1;
+        const curLabel = steps[Math.max(0, curIdx)] ? steps[Math.max(0, curIdx)].label : 'הזמנה אושרה';
+
+        const stepsHtml = steps.map((s, idx) => {
+            const done = idx <= curIdx;
+            const current = idx === curIdx;
+            return `
+                <div style="display:flex; align-items:center; gap:10px; padding:7px 0; ${idx < steps.length - 1 ? 'border-bottom:1px dashed #e2e8f0;' : ''}">
+                    <span style="width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; flex-shrink:0; background:${done ? '#333A53' : '#e2e8f0'}; color:${done ? '#fff' : '#64748b'};">
+                        ${done ? '✓' : (idx + 1)}
+                    </span>
+                    <span style="font-size:14px; font-weight:${current ? '800' : (done ? '600' : '400')}; color:${done ? '#1b2234' : '#94a3b8'};">
+                        ${s.label}
+                    </span>
+                </div>
+            `;
+        }).join('');
+
+        const dateHtml = data.targetDate
+            ? `<div style="margin-top:10px; background:#eaf1f8; color:#1e3a8a; padding:8px 12px; border-radius:9px; font-size:13.5px; font-weight:700;">📅 תאריך יעד להתקנה: ${escapeHtml(data.targetDate)}</div>`
+            : '';
+
+        box.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <div>
+                    <div style="font-size:12px; color:#647087; font-weight:600;">מעקב הזמנה</div>
+                    <div style="font-size:17px; font-weight:800; color:#333A53;">סטטוס נוכחי: ${curLabel}</div>
+                </div>
+                <button type="button" class="btn-mini-action" style="background:#fff;" onclick="openCloudClientOrderPortal(window.activeCloudOrderToken)">🔄 רענן סטטוס</button>
+            </div>
+            <div>${stepsHtml}</div>
+            ${dateHtml}
+            <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+                <button type="button" class="btn-mini-action" style="flex:1; justify-content:center; background:#333A53; color:#fff; border:none; padding:10px;" onclick="window.print()">🖨️ הדפס / שמור PDF</button>
+                <a href="https://wa.me/972548988777" target="_blank" class="btn-mini-action" style="flex:1; justify-content:center; background:#25D366; color:#fff; border:none; padding:10px; text-decoration:none;">💬 הודעה ליהונתן</a>
+            </div>
+        `;
+        box.style.display = 'block';
+    }
+
+    function renderClientRatingReviewBox(data) {
+        const box = document.getElementById('clientRatingReviewBox');
+        if (!box) return;
+        const existingRating = Number(data.rating) || 0;
+
+        if (existingRating > 0) {
+            box.innerHTML = `
+                <div style="text-align:center;">
+                    <div style="font-size:24px; color:#d97706; letter-spacing:3px; margin-bottom:6px;">${'★'.repeat(existingRating)}${'☆'.repeat(5 - existingRating)}</div>
+                    <div style="font-weight:800; color:#333A53; font-size:16px; margin-bottom:4px;">תודה רבה על הדירוג וההמלצה!</div>
+                    ${data.reviewText ? `<div style="font-size:14px; color:#334155; background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:10px; margin-top:8px;">"${escapeHtml(data.reviewText)}"</div>` : ''}
+                </div>
+            `;
+            box.style.display = 'block';
+            return;
+        }
+
+        selectedClientRatingStars = 0;
+        box.innerHTML = `
+            <div style="font-weight:800; color:#333A53; font-size:16px; margin-bottom:4px;">⭐ נשמח לשמוע איך הייתה החוויה שלך</div>
+            <div style="font-size:13px; color:#647087; margin-bottom:10px;">ההתקנה הושלמה — דרג אותנו וכתוב מילה קצרה על העבודה:</div>
+            <div id="clientStarPicker" style="display:flex; justify-content:center; gap:8px; margin-bottom:12px;">
+                ${[1, 2, 3, 4, 5].map(n => `<button type="button" data-star="${n}" onclick="selectClientRatingStar(${n})" style="font-size:30px; background:none; border:none; cursor:pointer; color:#cbd5e0; padding:2px 4px;">★</button>`).join('')}
+            </div>
+            <textarea id="clientReviewTextarea" rows="3" placeholder="כתוב כאן המלצה קצרה על השירות, העמידה בזמנים ואיכות העבודה..." style="width:100%; border:1px solid #cbd5e0; border-radius:10px; padding:10px; font-family:inherit; font-size:14px; margin-bottom:10px;"></textarea>
+            <button type="button" id="submitClientReviewBtn" class="btn-login" style="background:#333A53; margin:0;" onclick="submitClientRatingReview()">שלח דירוג והמלצה</button>
+        `;
+        box.style.display = 'block';
+    }
+
+    function selectClientRatingStar(stars) {
+        selectedClientRatingStars = stars;
+        document.querySelectorAll('#clientStarPicker button').forEach(btn => {
+            const n = Number(btn.dataset.star);
+            btn.style.color = n <= stars ? '#d97706' : '#cbd5e0';
+        });
+    }
+
+    async function submitClientRatingReview() {
+        if (!selectedClientRatingStars) {
+            showToast('בחר דירוג בין 1 ל-5 כוכבים');
+            return;
+        }
+        const txt = (document.getElementById('clientReviewTextarea')?.value || '').trim();
+        const btn = document.getElementById('submitClientReviewBtn');
+        if (btn) btn.disabled = true;
+        try {
+            await firestorePatchOrder(window.activeCloudOrderToken, {
+                rating: selectedClientRatingStars,
+                reviewText: txt,
+                reviewedAt: new Date().toLocaleString('he-IL'),
+                updatedAt: new Date().toISOString()
+            });
+            renderClientRatingReviewBox({ rating: selectedClientRatingStars, reviewText: txt });
+            showToast('תודה! הדירוג וההמלצה נשמרו');
+        } catch (e) {
+            showToast('שגיאה בשליחת הדירוג, נסה שוב');
+            if (btn) btn.disabled = false;
         }
     }
 
