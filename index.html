@@ -1816,10 +1816,22 @@
             </div>
         </div>
 
+        <!-- 3.2 מספרי וואטסאפ לקבלת אישורים והודעות מלקוחות -->
+        <div style="background:var(--input-bg); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                <div style="font-weight:800; color:var(--primary); font-size:15px;">📞 מספרי וואטסאפ לקבלת אישורים</div>
+                <button type="button" class="btn-mini-action" style="background:var(--primary); color:white; border:none; padding:6px 11px;" onclick="addBusinessWhatsappNumberRow()">➕ הוסף מספר</button>
+            </div>
+            <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 10px 0;">
+                סמן אילו מספרים פעילים כעת לקבלת אישורי חתימה והודעות מפורטל הלקוח. ניתן להוסיף כמה מספרים שתרצה.
+            </p>
+            <div id="businessWhatsappNumbersList"></div>
+        </div>
+
         <!-- 3.5 חיבור AI חכם של גוגל -->
         <div style="background:#f5f3ff; border:1px solid #c4b5fd; border-radius:12px; padding:14px; margin-bottom:14px;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-                <div style="font-weight:800; color:#4c1d95;">🤖 חיבור AI חכם של גוגל • גרסה v6</div>
+                <div style="font-weight:800; color:#4c1d95;">🤖 חיבור AI חכם של גוגל • גרסה v7</div>
                 <span id="settingsGeminiStatusBadge" style="font-size:12px; font-weight:700; padding:3px 9px; border-radius:20px; background:#ede9fe; color:#5b21b6;">⚪ לא הוגדר מפתח</span>
             </div>
             <p style="font-size:12.5px; color:#4a5568; margin:0 0 10px 0;">
@@ -2100,7 +2112,7 @@
             <p style="margin:0 0 14px 0; font-size:14px; color:#2d3748;">החתימה שלך הוטמעה במסמך ההצעה למעלה. כעת ניתן לשמור עותק PDF חתום ולשלוח את האישור חזרה ליהונתן אלומיניום בוואטסאפ:</p>
             <div class="row">
                 <button type="button" class="btn-login" style="background:var(--primary); margin:0; flex:1;" onclick="window.print()">🖨️ שמור / הדפס PDF חתום</button>
-                <button type="button" class="btn-login" style="background:var(--whatsapp); margin:0; flex:1.3;" onclick="sendSignedConfirmationBackToYehonatan()">💬 שלח אישור חתימה בוואטסאפ</button>
+                <div id="remoteSignedWaButtonsWrap" style="display:flex; gap:8px; flex:1.4; flex-wrap:wrap;"><button type="button" class="btn-login" style="background:var(--whatsapp); margin:0; flex:1;" onclick="sendSignedConfirmationBackToYehonatan()">💬 שלח אישור חתימה בוואטסאפ</button></div>
             </div>
         </div>
     </div>
@@ -7434,10 +7446,11 @@
                 });
             }).catch(() => {});
         }
+        if (typeof renderSignedSuccessWhatsappButtons === "function") renderSignedSuccessWhatsappButtons();
         showToast("ההצעה נחתמה בהצלחה!");
     }
 
-    function sendSignedConfirmationBackToYehonatan() {
+    function sendSignedConfirmationBackToYehonatan(targetIntlPhone) {
         if (!activeRemoteQuotePayload || !activeRemoteSignatureObj) return;
         const p = activeRemoteQuotePayload;
         const s = activeRemoteSignatureObj;
@@ -7459,7 +7472,9 @@
         msg += `שם החותם: *${s.name}*${s.idNum ? ` (ת.ז. ${s.idNum})` : ''}\n`;
         msg += `תאריך ושעת חתימה: ${s.signedAt}\n\n`;
         msg += `לקליטת ההצעה החתומה ביומן העבודה לחץ כאן:\n${returnUrl}`;
-        window.open(`https://wa.me/972548988777?text=${encodeURIComponent(msg)}`, '_blank');
+        const fallbackPhone = getPrimaryBusinessWhatsappIntl();
+        const finalPhone = targetIntlPhone || fallbackPhone;
+        window.open(`https://wa.me/${finalPhone}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -8955,6 +8970,7 @@
         if (engChk) engChk.checked = isEngBodyguardEnabled();
 
         if (typeof refreshGeminiSettingsUi === 'function') refreshGeminiSettingsUi();
+        if (typeof renderBusinessWhatsappNumbersSettings === 'function') renderBusinessWhatsappNumbersSettings();
     }
 
 
@@ -10435,6 +10451,7 @@
             quoteNumber: String(payload.qn || ''),
             clientName: String(payload.c || 'לקוח'),
             clientPhone: String(payload.ph || ''),
+            businessPhonesJson: JSON.stringify(getActiveBusinessWhatsappNumbers()),
             quoteJson: JSON.stringify(payload),
             status: 'awaiting_signature',
             signed: false,
@@ -10597,6 +10614,10 @@
             let payload = null;
             try { payload = JSON.parse(data.quoteJson || '{}'); } catch (e) { payload = {}; }
             activeRemoteQuotePayload = payload;
+            try {
+                const parsedPhones = JSON.parse(data.businessPhonesJson || '[]');
+                window.activeCloudBusinessPhones = Array.isArray(parsedPhones) && parsedPhones.length ? parsedPhones : null;
+            } catch (e) { window.activeCloudBusinessPhones = null; }
 
             const sigObj = data.signed ? {
                 name: data.signerName || data.clientName || '',
@@ -10685,7 +10706,7 @@
             ${dateHtml}
             <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
                 <button type="button" class="btn-mini-action" style="flex:1; justify-content:center; background:#333A53; color:#fff; border:none; padding:10px;" onclick="window.print()">🖨️ הדפס / שמור PDF</button>
-                <a href="https://wa.me/972548988777" target="_blank" class="btn-mini-action" style="flex:1; justify-content:center; background:#25D366; color:#fff; border:none; padding:10px; text-decoration:none;">💬 הודעה ליהונתן</a>
+                ${buildTrackerWhatsappButtonsHtml()}
             </div>
         `;
         box.style.display = 'block';
@@ -10750,6 +10771,129 @@
             showToast('שגיאה בשליחת הדירוג, נסה שוב');
             if (btn) btn.disabled = false;
         }
+    }
+
+    // =========================================================================
+    // --- ניהול מספרי וואטסאפ מרובים של העסק לקבלת אישורים מלקוחות ---
+    // =========================================================================
+    const BUSINESS_WA_NUMBERS_KEY = 'yehonatanBusinessWaNumbers';
+    window.activeCloudBusinessPhones = null;
+
+    function normalizeIsraeliPhoneToIntl(raw) {
+        const digits = String(raw || '').replace(/\D/g, '');
+        if (!digits) return '';
+        if (digits.startsWith('972')) return digits;
+        if (digits.startsWith('0')) return '972' + digits.slice(1);
+        return digits;
+    }
+
+    function getBusinessWhatsappNumbers() {
+        const raw = safeGetStorage(BUSINESS_WA_NUMBERS_KEY, '');
+        if (raw) {
+            try {
+                const arr = JSON.parse(raw);
+                if (Array.isArray(arr) && arr.length) return arr;
+            } catch (e) {}
+        }
+        return [
+            { id: 'wa_1', label: 'יהונתן', phone: '052-3068104', active: true },
+            { id: 'wa_2', label: 'יהונתן חדש', phone: '054-898-8777', active: false }
+        ];
+    }
+
+    function saveBusinessWhatsappNumbers(list) {
+        safeSetStorage(BUSINESS_WA_NUMBERS_KEY, JSON.stringify(list));
+    }
+
+    function getActiveBusinessWhatsappNumbers() {
+        const list = getBusinessWhatsappNumbers().filter(item => item.active && normalizeIsraeliPhoneToIntl(item.phone).length >= 9);
+        if (list.length) return list;
+        const firstValid = getBusinessWhatsappNumbers().find(item => normalizeIsraeliPhoneToIntl(item.phone).length >= 9);
+        return firstValid ? [firstValid] : [{ id: 'wa_def', label: 'יהונתן', phone: '052-3068104', active: true }];
+    }
+
+    function getEffectiveClientBusinessPhones() {
+        if (Array.isArray(window.activeCloudBusinessPhones) && window.activeCloudBusinessPhones.length) {
+            return window.activeCloudBusinessPhones;
+        }
+        return getActiveBusinessWhatsappNumbers();
+    }
+
+    function getPrimaryBusinessWhatsappIntl() {
+        const list = getEffectiveClientBusinessPhones();
+        return normalizeIsraeliPhoneToIntl(list[0] ? list[0].phone : '052-3068104') || '972523068104';
+    }
+
+    function renderBusinessWhatsappNumbersSettings() {
+        const box = document.getElementById('businessWhatsappNumbersList');
+        if (!box) return;
+        const list = getBusinessWhatsappNumbers();
+        box.innerHTML = list.map((item, idx) => `
+            <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px; flex-wrap:wrap; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:8px;">
+                <label style="display:flex; align-items:center; gap:5px; margin:0; font-size:12.5px; font-weight:700; cursor:pointer;">
+                    <input type="checkbox" ${item.active ? 'checked' : ''} onchange="updateBusinessWhatsappNumberField(${idx}, 'active', this.checked)" style="width:17px; height:17px; margin:0;">
+                    <span>פעיל</span>
+                </label>
+                <input type="text" value="${escapeHtml(item.label || '')}" placeholder="שם איש קשר" onchange="updateBusinessWhatsappNumberField(${idx}, 'label', this.value)" style="flex:0.9; min-width:95px; margin:0; padding:7px 8px; font-size:13px;">
+                <input type="tel" dir="ltr" value="${escapeHtml(item.phone || '')}" placeholder="050-0000000" onchange="updateBusinessWhatsappNumberField(${idx}, 'phone', this.value)" style="flex:1.1; min-width:115px; margin:0; padding:7px 8px; font-size:13px; text-align:right;">
+                ${list.length > 1 ? `<button type="button" class="btn-delete" style="padding:6px 8px; font-size:12px;" onclick="removeBusinessWhatsappNumberRow(${idx})">🗑️</button>` : ''}
+            </div>
+        `).join('');
+    }
+
+    function addBusinessWhatsappNumberRow() {
+        const list = getBusinessWhatsappNumbers();
+        list.push({ id: 'wa_' + Date.now(), label: '', phone: '', active: true });
+        saveBusinessWhatsappNumbers(list);
+        renderBusinessWhatsappNumbersSettings();
+        showToast('נוספה שורה למספר חדש');
+    }
+
+    function updateBusinessWhatsappNumberField(idx, field, val) {
+        const list = getBusinessWhatsappNumbers();
+        if (!list[idx]) return;
+        list[idx][field] = val;
+        saveBusinessWhatsappNumbers(list);
+        showToast('רשימת מספרי הוואטסאפ עודכנה');
+    }
+
+    function removeBusinessWhatsappNumberRow(idx) {
+        const list = getBusinessWhatsappNumbers();
+        if (list.length <= 1) return;
+        list.splice(idx, 1);
+        saveBusinessWhatsappNumbers(list);
+        renderBusinessWhatsappNumbersSettings();
+        showToast('המספר הוסר');
+    }
+
+    function renderSignedSuccessWhatsappButtons() {
+        const wrap = document.getElementById('remoteSignedWaButtonsWrap');
+        if (!wrap) return;
+        const phones = getEffectiveClientBusinessPhones();
+        if (phones.length <= 1) {
+            const p = phones[0] || { label: 'יהונתן', phone: '052-3068104' };
+            const intl = normalizeIsraeliPhoneToIntl(p.phone);
+            wrap.innerHTML = `<button type="button" class="btn-login" style="background:var(--whatsapp); margin:0; flex:1;" onclick="sendSignedConfirmationBackToYehonatan('${intl}')">💬 שלח אישור חתימה בוואטסאפ</button>`;
+            return;
+        }
+        wrap.innerHTML = phones.map(p => {
+            const intl = normalizeIsraeliPhoneToIntl(p.phone);
+            const lbl = escapeHtml(p.label || p.phone);
+            return `<button type="button" class="btn-login" style="background:var(--whatsapp); margin:0; flex:1; min-width:140px; font-size:13.5px;" onclick="sendSignedConfirmationBackToYehonatan('${intl}')">💬 שלח אישור אל ${lbl}</button>`;
+        }).join('');
+    }
+
+    function buildTrackerWhatsappButtonsHtml() {
+        const phones = getEffectiveClientBusinessPhones();
+        if (phones.length <= 1) {
+            const intl = normalizeIsraeliPhoneToIntl(phones[0] ? phones[0].phone : '052-3068104');
+            return `<a href="https://wa.me/${intl}" target="_blank" class="btn-mini-action" style="flex:1; justify-content:center; background:#25D366; color:#fff; border:none; padding:10px; text-decoration:none;">💬 הודעה בוואטסאפ</a>`;
+        }
+        return phones.map(p => {
+            const intl = normalizeIsraeliPhoneToIntl(p.phone);
+            const lbl = escapeHtml(p.label || p.phone);
+            return `<a href="https://wa.me/${intl}" target="_blank" class="btn-mini-action" style="flex:1; justify-content:center; background:#25D366; color:#fff; border:none; padding:10px; text-decoration:none;">💬 וואטסאפ אל ${lbl}</a>`;
+        }).join('');
     }
 
     // --- רישום Service Worker עם עדכון אוטומטי ללא צורך בניקוי מטמון ---
