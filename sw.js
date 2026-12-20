@@ -1,4 +1,4 @@
-const CACHE_NAME = "yehonatan-aluminum-v4";
+const CACHE_NAME = "yehonatan-aluminum-v5";
 const ASSETS = [
   "./",
   "./index.html",
