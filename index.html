@@ -1831,7 +1831,7 @@
         <!-- 3.5 חיבור AI חכם של גוגל -->
         <div style="background:#f5f3ff; border:1px solid #c4b5fd; border-radius:12px; padding:14px; margin-bottom:14px;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-                <div style="font-weight:800; color:#4c1d95;">🤖 חיבור AI חכם של גוגל • גרסה v7</div>
+                <div style="font-weight:800; color:#4c1d95;">🤖 חיבור AI חכם של גוגל • גרסה v8</div>
                 <span id="settingsGeminiStatusBadge" style="font-size:12px; font-weight:700; padding:3px 9px; border-radius:20px; background:#ede9fe; color:#5b21b6;">⚪ לא הוגדר מפתח</span>
             </div>
             <p style="font-size:12.5px; color:#4a5568; margin:0 0 10px 0;">
@@ -2058,7 +2058,7 @@
         <div style="background:#f0fff4; border:1px solid #9ae6b4; border-radius:12px; padding:14px; margin-bottom:16px;">
             <div style="font-weight:700; color:#22543d; margin-bottom:6px; font-size:15px;">📲 אפשרות 1: שליחת קישור ללקוח לחתימה מרחוק</div>
             <p style="margin:0 0 10px 0; font-size:13px; color:#2d3748; line-height:1.45;">
-                שלח ללקוח קישור ייעודי בוואטסאפ. כשהלקוח יפתח את הקישור בנייד שלו, תוצג לו <strong>רק הצעת המחיר</strong> (ללא גישה למערכת הניהול שלך), הוא יוכל לחתום באצבע על המסך, לשמור PDF חתום ולהחזיר לך אישור חתום בוואטסאפ.
+                שלח ללקוח קישור אישי בוואטסאפ. הלקוח יראה <strong>רק את ההצעה שלו</strong> ויוכל לחתום באצבע על המסך — ההזמנה תעבור אצלך אוטומטית ליומן העבודה והקישור יהפוך למעקב סטטוס ודירוג.
             </p>
             <div id="cloudOrderLinkStatus" style="font-size:12.5px; font-weight:700; color:#22543d; margin-bottom:6px;">⏳ יוצר קישור ענן קצר ומעקב הזמנה...</div>
             <input type="text" id="remoteSignUrlInput" readonly dir="ltr" style="font-size:12px; background:#fff; margin-bottom:8px; color:#4a5568;">
@@ -2108,11 +2108,10 @@
 
         <div id="remoteSignedSuccessBox" style="display:none; margin-top:20px; background:#f0fff4; border:2px solid #68d391; border-radius:14px; padding:18px; text-align:center;">
             <div style="font-size:32px; margin-bottom:6px;">✅</div>
-            <h3 style="margin:0 0 6px 0; color:#22543d;">הצעת המחיר נחתמה בהצלחה!</h3>
-            <p style="margin:0 0 14px 0; font-size:14px; color:#2d3748;">החתימה שלך הוטמעה במסמך ההצעה למעלה. כעת ניתן לשמור עותק PDF חתום ולשלוח את האישור חזרה ליהונתן אלומיניום בוואטסאפ:</p>
+            <h3 style="margin:0 0 6px 0; color:#22543d;">ההזמנה אושרה ונחתמה בהצלחה</h3>
+            <p style="margin:0 0 14px 0; font-size:14px; color:#2d3748;">החתימה נשמרה אוטומטית במערכת של יהונתן אלומיניום. אין צורך לשלוח הודעה חוזרת — תוכל לעקוב אחר מצב ההזמנה שלך כאן בדף בכל רגע.</p>
             <div class="row">
                 <button type="button" class="btn-login" style="background:var(--primary); margin:0; flex:1;" onclick="window.print()">🖨️ שמור / הדפס PDF חתום</button>
-                <div id="remoteSignedWaButtonsWrap" style="display:flex; gap:8px; flex:1.4; flex-wrap:wrap;"><button type="button" class="btn-login" style="background:var(--whatsapp); margin:0; flex:1;" onclick="sendSignedConfirmationBackToYehonatan()">💬 שלח אישור חתימה בוואטסאפ</button></div>
             </div>
         </div>
     </div>
@@ -2397,6 +2396,7 @@
             updateWorkLogBadge();
         if (typeof updateSuppliersBadge === 'function') updateSuppliersBadge();
             updateFollowupBadgesAndBanner();
+            if (typeof syncAllPendingCloudOrdersAuto === 'function') setTimeout(() => syncAllPendingCloudOrdersAuto(true), 600);
             if (window.pendingOpenWorkLogAfterLogin) {
                 const signedQNum = window.pendingOpenWorkLogAfterLogin;
                 window.pendingOpenWorkLogAfterLogin = null;
@@ -2820,6 +2820,9 @@
     function archiveQuoteSilently() {
         calculateAll(false);
         const data = serializeCurrentQuote();
+        if (window.activePendingCloudOrderId) {
+            data.cloudOrderId = window.activePendingCloudOrderId;
+        }
         safeSetStorage('myAlumDraft', JSON.stringify(data));
 
         const qNumInt = extractSeqFromQuoteNum(data.qNum);
@@ -2833,6 +2836,7 @@
         if (existingIdx >= 0) {
             if (archive[existingIdx].createdAtTs) data.createdAtTs = archive[existingIdx].createdAtTs;
             if (archive[existingIdx].lastFollowupAt) data.lastFollowupAt = archive[existingIdx].lastFollowupAt;
+            if (!data.cloudOrderId && archive[existingIdx].cloudOrderId) data.cloudOrderId = archive[existingIdx].cloudOrderId;
             archive[existingIdx] = data;
         } else {
             archive.unshift(data);
@@ -7254,6 +7258,7 @@
         const inp = document.getElementById('remoteSignUrlInput');
         if (!inp) return;
         archiveQuoteSilently();
+        window.activePendingCloudOrderId = "";
         inp.select();
         try {
             document.execCommand('copy');
@@ -7274,6 +7279,7 @@
 
         // שמירת ההצעה בארכיון לפני איפוס המסך
         archiveQuoteSilently();
+        window.activePendingCloudOrderId = "";
 
         let msg = `שלום ${client},\nמצורף קישור לצפייה ואישור דיגיטלי של הצעת מחיר מס' ${qNum} מבית *יהונתן אלומיניום* (סה"כ: ${total}).\n\n`;
         msg += `לצפייה במפרט המלא וחתימה דיגיטלית על המסך לחץ כאן:\n${shareUrl}`;
@@ -7471,7 +7477,7 @@
         let msg = `שלום יהונתן אלומיניום,\nאישרתי וחתמתי דיגיטלית על הצעת מחיר מס' *${p.qn}*.\n`;
         msg += `שם החותם: *${s.name}*${s.idNum ? ` (ת.ז. ${s.idNum})` : ''}\n`;
         msg += `תאריך ושעת חתימה: ${s.signedAt}\n\n`;
-        msg += `לקליטת ההצעה החתומה ביומן העבודה לחץ כאן:\n${returnUrl}`;
+        msg += `החתימה נשמרה במערכת.`;
         const fallbackPhone = getPrimaryBusinessWhatsappIntl();
         const finalPhone = targetIntlPhone || fallbackPhone;
         window.open(`https://wa.me/${finalPhone}?text=${encodeURIComponent(msg)}`, '_blank');
@@ -7939,6 +7945,7 @@
             asPill.style.display = (tabName === 'quote') ? 'inline-block' : 'none';
         }
 
+        if (tabName === 'worklog' || tabName === 'archive' || tabName === 'home') { if (typeof syncAllPendingCloudOrdersAuto === 'function') syncAllPendingCloudOrdersAuto(true); }
         if (tabName === 'archive') {
             const btnAll = document.getElementById('archFilterAllBtn');
             const btnFu = document.getElementById('archFilterFollowupBtn');
@@ -10895,6 +10902,137 @@
             return `<a href="https://wa.me/${intl}" target="_blank" class="btn-mini-action" style="flex:1; justify-content:center; background:#25D366; color:#fff; border:none; padding:10px; text-decoration:none;">💬 וואטסאפ אל ${lbl}</a>`;
         }).join('');
     }
+
+    // =========================================================================
+    // --- סנכרון אוטומטי מהענן: קליטת חתימות ליומן העבודה ודירוגי לקוחות ---
+    // =========================================================================
+    let _cloudAutoSyncInFlight = false;
+    let _lastCloudAutoSyncTs = 0;
+
+    async function syncAllPendingCloudOrdersAuto(silent = true) {
+        if (_cloudAutoSyncInFlight) return;
+        const now = Date.now();
+        if (silent && now - _lastCloudAutoSyncTs < 8000) return;
+        const portal = document.getElementById('clientPortalScreen');
+        if (portal && portal.style.display === 'block') return;
+
+        _cloudAutoSyncInFlight = true;
+        _lastCloudAutoSyncTs = now;
+
+        try {
+            let archive = [];
+            try { archive = JSON.parse(safeGetStorage('myAlumQuotesArchive', '[]') || '[]'); } catch (e) { archive = []; }
+            const pendingQuotes = archive.filter(q => q && q.cloudOrderId);
+            const newSignedNames = [];
+
+            for (const q of pendingQuotes) {
+                try {
+                    const data = await firestoreGetOrder(q.cloudOrderId);
+                    if (data && data.signed) {
+                        const sigObj = {
+                            name: data.signerName || q.client || 'לקוח',
+                            idNum: data.signerId || '',
+                            signedAt: data.signedAt || new Date().toLocaleString('he-IL'),
+                            img: data.signatureDataUrl || ''
+                        };
+
+                        let payload = {};
+                        try { payload = JSON.parse(data.quoteJson || '{}'); } catch (e) { payload = {}; }
+                        const pItems = Array.isArray(payload.it) ? payload.it : [];
+                        const detailedItems = pItems.map(item => ({
+                            title: item.t || 'מוצר',
+                            specs: Array.isArray(item.s) ? item.s.join(' | ') : '',
+                            quoteDims: item.d || '-',
+                            finalDims: (item.d && item.d !== '-') ? item.d : '',
+                            qty: item.q || 1,
+                            price: item.p || 0,
+                            total: parseFloat(item.tot) || 0,
+                            prodNote: ''
+                        }));
+
+                        const totalAmount = typeof parseNumericTotal === 'function' ? parseNumericTotal(q.totalText) : 0;
+                        const rawQuoteCopy = JSON.parse(JSON.stringify(q));
+                        rawQuoteCopy.signatureData = sigObj;
+
+                        const autoJob = {
+                            id: payload.jid || ('job_' + Date.now() + '_' + Math.floor(Math.random() * 1000)),
+                            qNum: q.qNum || data.quoteNumber || '',
+                            client: q.client || data.clientName || 'לקוח',
+                            phone: q.phone || data.clientPhone || '',
+                            address: '',
+                            createdAt: new Date().toLocaleDateString('he-IL'),
+                            targetDate: data.targetDate || '',
+                            status: (data.status && data.status !== 'awaiting_signature' && data.status !== 'signed') ? data.status : 'measure',
+                            totalAmount: totalAmount,
+                            notes: q.notes || '',
+                            fieldNotes: '',
+                            signatureData: sigObj,
+                            rawQuoteData: rawQuoteCopy,
+                            items: detailedItems,
+                            payments: [],
+                            cloudOrderId: q.cloudOrderId,
+                            cloudSignedSynced: true,
+                            clientRating: Number(data.rating) || 0,
+                            clientReview: data.reviewText || ''
+                        };
+
+                        upsertJobIntoWorkLogAndRemoveFromArchive(autoJob);
+                        newSignedNames.push(`${autoJob.client} #${autoJob.qNum}`);
+                    }
+                } catch (err) {}
+            }
+
+            const jobs = getWorkLogJobs();
+            let jobsChanged = false;
+            const newRatingNames = [];
+            for (const j of jobs) {
+                if (!j.cloudOrderId || Number(j.clientRating) > 0) continue;
+                try {
+                    const data = await firestoreGetOrder(j.cloudOrderId);
+                    if (data && Number(data.rating) > 0) {
+                        j.clientRating = Number(data.rating);
+                        j.clientReview = data.reviewText || '';
+                        jobsChanged = true;
+                        newRatingNames.push(`${j.client} (${j.clientRating}/5)`);
+                    }
+                } catch (err) {}
+            }
+            if (jobsChanged) {
+                saveWorkLogJobs(jobs);
+                renderWorkLogList();
+            }
+
+            if (newSignedNames.length) {
+                renderWorkLogList();
+                if (typeof renderArchiveModalList === 'function') renderArchiveModalList();
+                updateWorkLogBadge();
+                updateFollowupBadgesAndBanner();
+                showToast(`🎉 התקבלה חתימה חדשה: ${newSignedNames.join(', ')} — נוסף אוטומטית ליומן העבודה`);
+            } else if (newRatingNames.length) {
+                showToast(`⭐ התקבל דירוג לקוח חדש: ${newRatingNames.join(', ')}`);
+            }
+        } finally {
+            _cloudAutoSyncInFlight = false;
+        }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+            const loginEl = document.getElementById('loginScreen');
+            const isUnlocked = !loginEl || loginEl.style.display === 'none';
+            if (isUnlocked && typeof syncAllPendingCloudOrdersAuto === 'function') {
+                syncAllPendingCloudOrdersAuto(true);
+            }
+        }
+    });
+
+    setTimeout(() => {
+        const loginEl = document.getElementById('loginScreen');
+        const isUnlocked = !loginEl || loginEl.style.display === 'none';
+        if (isUnlocked && typeof syncAllPendingCloudOrdersAuto === 'function') {
+            syncAllPendingCloudOrdersAuto(true);
+        }
+    }, 2000);
 
     // --- רישום Service Worker עם עדכון אוטומטי ללא צורך בניקוי מטמון ---
     if ('serviceWorker' in navigator) {
