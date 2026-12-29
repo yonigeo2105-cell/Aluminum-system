@@ -1831,7 +1831,7 @@
         <!-- 3.5 חיבור AI חכם של גוגל -->
         <div style="background:#f5f3ff; border:1px solid #c4b5fd; border-radius:12px; padding:14px; margin-bottom:14px;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-                <div style="font-weight:800; color:#4c1d95;">🤖 חיבור AI חכם של גוגל • גרסה v9.1</div>
+                <div style="font-weight:800; color:#4c1d95;">🤖 חיבור AI חכם של גוגל • גרסה v9.3</div>
                 <span id="settingsGeminiStatusBadge" style="font-size:12px; font-weight:700; padding:3px 9px; border-radius:20px; background:#ede9fe; color:#5b21b6;">⚪ לא הוגדר מפתח</span>
             </div>
             <p style="font-size:12.5px; color:#4a5568; margin:0 0 10px 0;">
@@ -2004,6 +2004,20 @@
             <button type="button" class="btn-login" style="background:var(--whatsapp); margin:0; flex:1;" onclick="sendCurrentFactorySpecWhatsapp()">💬 שלח מפרט למפעל בוואטסאפ</button>
         </div>
         <div id="factorySpecPreviewBody" style="max-height:60vh; overflow-y:auto; border:1px solid var(--border); border-radius:12px; padding:12px; background:#f8fafc;"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="showerHardwareModal" style="z-index:9700;">
+    <div class="modal-content" style="max-width:520px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="margin:0; font-size:17px;">🔩 רשימת פרזול ואטמים</h3>
+            <button type="button" class="btn-mini-action" style="background:#f1f5f9; color:#334155;" onclick="closeModal('showerHardwareModal')">✖</button>
+        </div>
+        <div id="showerHardwareModalBody" style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px; font-size:13.5px; line-height:1.7; max-height:58vh; overflow-y:auto; white-space:pre-line;"></div>
+        <div class="row" style="margin-top:12px;">
+            <button type="button" class="btn-mini-action" style="background:#eef2ff; color:#3730a3; border-color:#c7d2fe; padding:10px;" onclick="copyShowerHardwareList()">📋 העתק</button>
+            <button type="button" class="btn-mini-action" style="background:#dcfce7; color:#166534; border-color:#86efac; padding:10px;" onclick="shareShowerHardwareWhatsapp()">💬 שלח בוואטסאפ</button>
+        </div>
     </div>
 </div>
 
@@ -2646,9 +2660,13 @@
             showerHingeR: getVal('.shower-hinge-r', 'fixed'),
             showerHingeL: getVal('.shower-hinge-l', 'fixed'),
             showerPartWidths: getShowerPartWidthsFromCard(card),
+            showerFixedSplits: getShowerFixedSplitsFromCard(card),
+            showerFixedAnchor: getVal('.shower-fixed-anchor', 'u_profile'),
+            cbFloorClip: getChk('.cb-floor-clip'),
             showerMount: getVal('.shower-mount', 'hinges'),
             handleType: getVal('.handle-type', 'knob'),
             hardwareColor: getVal('.hardware-color', 'ניקל מבריק'),
+            showerSealColor: getVal('.seal-color', 'שקוף'),
             cbStab: getChk('.cb-stab'),
             cbSeal: getChk('.cb-seal'),
             cbNano: getChk('.cb-nano'),
@@ -2708,6 +2726,13 @@
             setVal('.shower-hinge-mount', d.showerHingeMount);
             setVal('.shower-hinge-r', d.showerHingeR);
             setVal('.shower-hinge-l', d.showerHingeL);
+            if (d.showerFixedSplits && typeof d.showerFixedSplits === 'object') {
+                Object.keys(d.showerFixedSplits).forEach(k => {
+                    const sp = card.querySelector(`.sh-fixed-split[data-split="${k}"]`);
+                    if (sp && d.showerFixedSplits[k]) sp.value = d.showerFixedSplits[k];
+                });
+                updateShowerPartsDimsOnly(card);
+            }
             if (d.showerPartWidths && typeof d.showerPartWidths === 'object') {
                 Object.keys(d.showerPartWidths).forEach(k => {
                     const inp = card.querySelector(`.sh-part-w[data-part="${k}"]`);
@@ -2716,9 +2741,12 @@
                     }
                 });
             }
+            setVal('.shower-fixed-anchor', d.showerFixedAnchor || 'u_profile');
+            setChk('.cb-floor-clip', d.cbFloorClip);
             setVal('.shower-mount', d.showerMount);
             setVal('.handle-type', d.handleType);
             setVal('.hardware-color', d.hardwareColor);
+            setVal('.seal-color', d.showerSealColor || 'שקוף');
             setChk('.cb-stab', d.cbStab);
             setChk('.cb-seal', d.cbSeal);
             setChk('.cb-nano', d.cbNano);
@@ -3219,10 +3247,12 @@
             <div class="extra-panel"></div>
 
             <div class="standard-inputs">
-                <label>סוג פרופיל / דגם:</label>
-                <div style="display:flex; gap:8px; align-items:stretch;">
-                    <select class="profile-select" style="flex:1;" onchange="refreshLiveSketchIfOpen(this.closest('.card'))"></select>
-                    <button type="button" class="btn-add-profile" onclick="addNewProfilePrompt(this)">➕ הוסף</button>
+                <div class="profile-select-section">
+                    <label>סוג פרופיל / דגם:</label>
+                    <div style="display:flex; gap:8px; align-items:stretch;">
+                        <select class="profile-select" style="flex:1;" onchange="refreshLiveSketchIfOpen(this.closest('.card'))"></select>
+                        <button type="button" class="btn-add-profile" onclick="addNewProfilePrompt(this)">➕ הוסף</button>
+                    </div>
                 </div>
                 
                 <div class="alum-color-section">
@@ -3434,6 +3464,8 @@
         }
         
         alumSection.style.display = (type === 'shower') ? 'none' : 'block';
+        const profSection = card.querySelector('.profile-select-section');
+        if (profSection) profSection.style.display = (type === 'shower') ? 'none' : 'block';
 
         populateProfileSelect(profSelect, '', type);
 
@@ -3447,39 +3479,71 @@
                         <option value="sliding">חזיתי הזזה</option>
                         <option value="corner_sliding">פינתי הזזה</option>
                         <option value="bath">אמבטיון</option>
+                        <option value="glass_wall">קיר זכוכית</option>
                     </select>
                     <div class="shower-layout-ui" style="margin-top:8px;"></div>
                     <div class="shower-dir-ui" style="margin-top:6px;"></div>
+                    <div class="shower-fixed-split-ui" style="margin-top:6px;"></div>
                     <div class="shower-parts-dims-ui" style="margin-top:6px;"></div>
+                    <div class="shower-fixed-anchor-wrap" style="display:none; margin-top:8px;">
+                        <label>עיגון קבוע לקיר:</label>
+                        <select class="shower-fixed-anchor" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
+                            <option value="u_profile">פרופיל U</option>
+                            <option value="clips">זוויות</option>
+                        </select>
+                        <label class="checkbox-row" style="margin-top:4px;"><input type="checkbox" class="cb-floor-clip" onchange="refreshLiveSketchIfOpen(this.closest('.card'))"> <span>זווית רצפה</span></label>
+                    </div>
                     <div class="shower-cutouts-wrap" style="display:none; margin-top:10px; padding:10px; background:#f8fafc; border:1px solid var(--border); border-radius:10px;">
                         <button type="button" class="btn-mini-action" style="background:#ebf8ff; color:#2b6cb0; border-color:#90caf9;" onclick="addShowerCutoutRow(this.closest('.card'))">➕ פינוי בזכוכית קבועה</button>
                         <div class="shower-cutouts-list" style="margin-top:4px;"></div>
                     </div>
-                    <label style="margin-top:8px;">פרזול וחיבור:</label>
+                    <label style="margin-top:8px;">פרזול וגוונים:</label>
                     <div class="row">
+                        <div>
+                            <label style="font-size:11.5px;">גוון פרזול ופרופילים</label>
+                            <select class="hardware-color" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
+                                <option>ניקל מבריק</option>
+                                <option>ניקל מט</option>
+                                <option>שחור מט</option>
+                                <option>לבן מט</option>
+                                <option>זהב מבריק</option>
+                                <option>זהב מוברש</option>
+                                <option>ברונזה</option>
+                                <option>רוז גולד</option>
+                                <option>גרפיט</option>
+                                <option>אלומיניום טבעי</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size:11.5px;">גוון מגבים</label>
+                            <select class="seal-color" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
+                                <option>שקוף</option>
+                                <option>שחור</option>
+                                <option>לבן</option>
+                                <option>אפור</option>
+                                <option>זהב</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row" style="margin-top:6px;">
                         <select class="handle-type" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
                             <option value="knob">ידית כפתור</option>
                             <option value="towel">ידית מגבת</option>
                             <option value="arc">ידית קשת</option>
                             <option value="none">ללא ידית</option>
                         </select>
-                        <select class="hardware-color" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
-                            <option>ניקל מבריק</option>
-                            <option>ניקל מט</option>
-                            <option>שחור מט</option>
-                            <option>זהב מוברש</option>
-                            <option>זהב מבריק</option>
-                            <option>גרפיט</option>
+                        <select class="shower-mount" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
+                            <option value="hinges">צירים ישירים</option>
+                            <option value="u_profile">פרופיל U</option>
+                            <option value="leaf_hinge">ציר עלה</option>
                         </select>
                     </div>
-                    <select class="shower-mount" style="margin-top:6px;" onchange="refreshLiveSketchIfOpen(this.closest('.card'))">
-                        <option value="hinges">צירים ישירים</option>
-                        <option value="u_profile">פרופיל U</option>
-                        <option value="leaf_hinge">ציר עלה</option>
-                    </select>
                     <label class="checkbox-row"><input type="checkbox" class="cb-stab" checked onchange="refreshLiveSketchIfOpen(this.closest('.card'))"> <span>מוט חיזוק עליון</span></label>
                     <label class="checkbox-row"><input type="checkbox" class="cb-seal" checked onchange="refreshLiveSketchIfOpen(this.closest('.card'))"> <span>סף מים תחתון</span></label>
                     <label class="checkbox-row"><input type="checkbox" class="cb-nano" onchange="refreshLiveSketchIfOpen(this.closest('.card'))"> <span>ציפוי ננו</span></label>
+                    <div style="margin-top:8px;">
+                        <button type="button" class="btn-mini-action" style="background:#f1f5f9; color:#1e293b; border-color:#cbd5e1;" onclick="openShowerHardwareModal(this.closest('.card'))">🔩 רשימת פרזול</button>
+                    </div>
                 </div>
             `;
             extraPanel.style.display = 'block';
@@ -3878,7 +3942,7 @@
             const fs = card.querySelector('.shower-fixed-side') ? card.querySelector('.shower-fixed-side').value : 'left';
             return [{ id: fs, label: fs === 'right' ? 'קבוע ימין' : 'קבוע שמאל' }];
         }
-        if (lay === 'walkin' || lay === 'bath_fixed') {
+        if (cfg === 'glass_wall' || lay === 'walkin' || lay === 'bath_fixed') {
             return [{ id: 'full', label: 'קבוע' }];
         }
         return [];
@@ -3905,11 +3969,30 @@
 
     function updateShowerCutoutsVisibility(card) {
         if (!card) return;
-        const wrap = card.querySelector('.shower-cutouts-wrap');
-        if (!wrap) return;
         const hasFixed = hasShowerFixedPanel(card);
-        wrap.style.display = hasFixed ? 'block' : 'none';
+        const wrap = card.querySelector('.shower-cutouts-wrap');
+        if (wrap) wrap.style.display = hasFixed ? 'block' : 'none';
+        const anchorWrap = card.querySelector('.shower-fixed-anchor-wrap');
+        if (anchorWrap) anchorWrap.style.display = hasFixed ? 'block' : 'none';
         if (hasFixed) syncShowerCutoutTargetSelects(card);
+    }
+
+    function getShowerFixedSplitsFromCard(card) {
+        const res = {};
+        if (!card) return res;
+        card.querySelectorAll('.sh-fixed-split').forEach(inp => {
+            const k = inp.getAttribute('data-split');
+            const n = Math.max(1, Math.min(6, parseInt(inp.value, 10) || 1));
+            if (k) res[k] = n;
+        });
+        return res;
+    }
+
+    function getShowerSplitCount(card, key) {
+        if (!card) return 1;
+        const inp = card.querySelector(`.sh-fixed-split[data-split="${key}"]`);
+        if (!inp) return 1;
+        return Math.max(1, Math.min(6, parseInt(inp.value, 10) || 1));
     }
 
     function getShowerPartWidthsFromCard(card) {
@@ -3923,26 +4006,33 @@
         return res;
     }
 
+    function getShowerFixedGroupTotal(partWidths, prefix, count) {
+        if (count <= 1) {
+            const n = parseFloat(partWidths[prefix]);
+            return (isFinite(n) && n > 0) ? n : 0;
+        }
+        let sum = 0, any = false;
+        for (let i = 1; i <= count; i++) {
+            const n = parseFloat(partWidths[`${prefix}_${i}`]);
+            if (isFinite(n) && n > 0) { sum += n; any = true; }
+        }
+        return any ? sum : 0;
+    }
+
     function onShowerPartWidthInput(inp) {
         const card = inp.closest('.card');
         if (!card) return;
         const cfg = card.querySelector('.shower-config') ? card.querySelector('.shower-config').value : 'front';
-        const getNum = (k) => {
-            const el = card.querySelector(`.sh-part-w[data-part="${k}"]`);
-            if (!el || el.value === '') return null;
-            const n = parseFloat(el.value);
-            return (isFinite(n) && n > 0) ? n : null;
-        };
         if (cfg === 'corner' || cfg === 'corner_sliding') {
-            const rf = getNum('r_fix'), rd = getNum('r_door');
-            if (rf && rd) {
+            const rInputs = Array.from(card.querySelectorAll('.sh-part-w[data-side="right"]'));
+            if (rInputs.length > 0 && rInputs.every(el => parseFloat(el.value) > 0)) {
                 const wr = card.querySelector('.w-right-input');
-                if (wr) wr.value = Math.round((rf + rd) * 10) / 10;
+                if (wr) wr.value = Math.round(rInputs.reduce((a, el) => a + parseFloat(el.value), 0) * 10) / 10;
             }
-            const lf = getNum('l_fix'), ld = getNum('l_door');
-            if (lf && ld) {
+            const lInputs = Array.from(card.querySelectorAll('.sh-part-w[data-side="left"]'));
+            if (lInputs.length > 0 && lInputs.every(el => parseFloat(el.value) > 0)) {
                 const wl = card.querySelector('.w-left-input');
-                if (wl) wl.value = Math.round((lf + ld) * 10) / 10;
+                if (wl) wl.value = Math.round(lInputs.reduce((a, el) => a + parseFloat(el.value), 0) * 10) / 10;
             }
         } else {
             const inputs = Array.from(card.querySelectorAll('.sh-part-w'));
@@ -3954,6 +4044,84 @@
         }
         refreshLiveSketchIfOpen(card);
         scheduleLiveWorkingQuoteAutoSave();
+    }
+
+    function updateShowerPartsDimsOnly(card) {
+        if (!card) return;
+        const cfg = card.querySelector('.shower-config') ? card.querySelector('.shower-config').value : 'front';
+        const partsUI = card.querySelector('.shower-parts-dims-ui');
+        if (!partsUI) return;
+        const prevParts = getShowerPartWidthsFromCard(card);
+        const parts = [];
+
+        const pushFixedParts = (prefix, label, count, sideAttr = '') => {
+            if (count <= 1) {
+                parts.push({ key: prefix, label, side: sideAttr });
+            } else {
+                for (let i = 1; i <= count; i++) {
+                    parts.push({ key: `${prefix}_${i}`, label: `${label} ${i}`, side: sideAttr });
+                }
+            }
+        };
+
+        if (cfg === 'corner' || cfg === 'corner_sliding') {
+            const r = card.querySelector('.shower-side-r') ? card.querySelector('.shower-side-r').value : 'wing';
+            const l = card.querySelector('.shower-side-l') ? card.querySelector('.shower-side-l').value : 'wing';
+            const spR = getShowerSplitCount(card, 'right');
+            const spL = getShowerSplitCount(card, 'left');
+            if (r === 'fix_wing' || r === 'fix_slide') {
+                pushFixedParts('r_fix', 'קבוע ימין', spR, 'right');
+                parts.push({ key: 'r_door', label: 'דלת ימין', side: 'right' });
+            } else if (r === 'fix' && spR > 1) {
+                pushFixedParts('r_fix', 'קבוע ימין', spR, 'right');
+            }
+            if (l === 'fix_wing' || l === 'fix_slide') {
+                pushFixedParts('l_fix', 'קבוע שמאל', spL, 'left');
+                parts.push({ key: 'l_door', label: 'דלת שמאל', side: 'left' });
+            } else if (l === 'fix' && spL > 1) {
+                pushFixedParts('l_fix', 'קבוע שמאל', spL, 'left');
+            }
+        } else {
+            const lay = card.querySelector('.shower-layout-type') ? card.querySelector('.shower-layout-type').value : '1wing';
+            if (lay === '2wing') {
+                parts.push({ key: 'door_r', label: 'כנף ימין' }, { key: 'door_l', label: 'כנף שמאל' });
+            } else if (lay === 'fix_wing' || lay === 'sliding' || lay === 'bath_fix_wing') {
+                const sp = getShowerSplitCount(card, 'single');
+                pushFixedParts('fixed', 'רוחב קבוע', sp);
+                parts.push({ key: 'door', label: 'רוחב דלת' });
+            } else if (cfg === 'glass_wall' || lay === 'walkin' || lay === 'bath_fixed') {
+                const sp = getShowerSplitCount(card, 'single');
+                if (sp > 1) pushFixedParts('fixed', 'קבוע', sp);
+            } else if (lay === 'fix_wing_fix') {
+                const spR = getShowerSplitCount(card, 'right');
+                const spL = getShowerSplitCount(card, 'left');
+                pushFixedParts('fix_r', 'קבוע ימין', spR);
+                parts.push({ key: 'door', label: 'רוחב דלת' });
+                pushFixedParts('fix_l', 'קבוע שמאל', spL);
+            } else if (lay === '2fix_2wing') {
+                const spR = getShowerSplitCount(card, 'right');
+                const spL = getShowerSplitCount(card, 'left');
+                pushFixedParts('fix_r', 'קבוע ימין', spR);
+                parts.push({ key: 'door_r', label: 'דלת ימין' }, { key: 'door_l', label: 'דלת שמאל' });
+                pushFixedParts('fix_l', 'קבוע שמאל', spL);
+            } else if (lay === 'bath_harmonica') {
+                parts.push({ key: 'wing_1', label: 'כנף 1' }, { key: 'wing_2', label: 'כנף 2' });
+            }
+        }
+
+        if (parts.length) {
+            const cells = parts.map(p => {
+                const val = prevParts[p.key] || '';
+                const sideAttr = p.side ? ` data-side="${p.side}"` : '';
+                return `<div style="min-width:0;"><label style="font-size:11.5px;">${p.label}</label><input type="number" class="sh-part-w" data-part="${p.key}" data-label="${p.label}"${sideAttr} value="${val}" placeholder='ס"מ' style="padding:7px; font-size:13px; margin-bottom:0;" oninput="onShowerPartWidthInput(this)"></div>`;
+            }).join('');
+            partsUI.innerHTML = `<div style="padding:8px 10px; background:#f8fafc; border:1px solid var(--border); border-radius:10px;">
+                <label style="font-size:12px; margin-bottom:6px; display:block;">מידות חלקים בס"מ</label>
+                <div style="display:grid; grid-template-columns:repeat(${parts.length >= 3 ? 2 : parts.length}, 1fr); gap:8px;">${cells}</div>
+            </div>`;
+        } else {
+            partsUI.innerHTML = '';
+        }
     }
 
     function updateShowerSubControls(card) {
@@ -3987,15 +4155,12 @@
                 }
                 if (dirFields.length) dirHtml = `<div class="row">${dirFields.join('')}</div>`;
             }
-            if (r === 'fix_wing' || r === 'fix_slide') {
-                parts.push({ key: 'r_fix', label: 'קבוע ימין' }, { key: 'r_door', label: 'דלת ימין' });
-            }
-            if (l === 'fix_wing' || l === 'fix_slide') {
-                parts.push({ key: 'l_fix', label: 'קבוע שמאל' }, { key: 'l_door', label: 'דלת שמאל' });
-            }
+
         } else {
-            const lay = card.querySelector('.shower-layout-type') ? card.querySelector('.shower-layout-type').value : '1wing';
-            if (lay === '1wing' || lay === 'bath_1wing' || lay === 'bath_harmonica') {
+            const lay = card.querySelector('.shower-layout-type') ? card.querySelector('.shower-layout-type').value : (cfg === 'glass_wall' ? 'walkin' : '1wing');
+            if (cfg === 'glass_wall') {
+                dirHtml = '';
+            } else if (lay === '1wing' || lay === 'bath_1wing' || lay === 'bath_harmonica') {
                 dirHtml = `<label>צירים:</label><select class="shower-hinge-side" onchange="refreshLiveSketchIfOpen(this.closest('.card'))"><option value="right" ${prevHingeSide==='right'?'selected':''}>צד ימין</option><option value="left" ${prevHingeSide==='left'?'selected':''}>צד שמאל</option></select>`;
             } else if (lay === 'fix_wing' || lay === 'bath_fix_wing') {
                 dirHtml = `<div class="row">
@@ -4012,41 +4177,36 @@
                 }
             }
 
-            if (lay === '2wing') {
-                parts = [{ key: 'door_r', label: 'כנף ימין' }, { key: 'door_l', label: 'כנף שמאל' }];
-            } else if (lay === 'fix_wing' || lay === 'sliding' || lay === 'bath_fix_wing') {
-                parts = [{ key: 'fixed', label: 'רוחב קבוע' }, { key: 'door', label: 'רוחב דלת' }];
-            } else if (lay === 'fix_wing_fix') {
-                parts = [{ key: 'fix_r', label: 'קבוע ימין' }, { key: 'door', label: 'רוחב דלת' }, { key: 'fix_l', label: 'קבוע שמאל' }];
-            } else if (lay === '2fix_2wing') {
-                parts = [{ key: 'fix_r', label: 'קבוע ימין' }, { key: 'door_r', label: 'דלת ימין' }, { key: 'door_l', label: 'דלת שמאל' }, { key: 'fix_l', label: 'קבוע שמאל' }];
-            } else if (lay === 'bath_harmonica') {
-                parts = [{ key: 'wing_1', label: 'כנף 1' }, { key: 'wing_2', label: 'כנף 2' }];
-            }
-
             // Auto-select "none" handle for fixed-only walk-in / fixed bath screen
             const hSel = card.querySelector('.handle-type');
             if (hSel) {
-                if (lay === 'walkin' || lay === 'bath_fixed') hSel.value = 'none';
+                if (cfg === 'glass_wall' || lay === 'walkin' || lay === 'bath_fixed') hSel.value = 'none';
                 else if (hSel.value === 'none') hSel.value = 'knob';
             }
         }
 
         dirUI.innerHTML = dirHtml;
 
-        if (parts.length) {
-            const cells = parts.map(p => {
-                const val = prevParts[p.key] || '';
-                return `<div style="min-width:0;"><label style="font-size:11.5px;">${p.label}</label><input type="number" class="sh-part-w" data-part="${p.key}" data-label="${p.label}" value="${val}" placeholder='ס"מ' style="padding:7px; font-size:13px; margin-bottom:0;" oninput="onShowerPartWidthInput(this)"></div>`;
-            }).join('');
-            partsUI.innerHTML = `<div style="padding:8px 10px; background:#f8fafc; border:1px solid var(--border); border-radius:10px;">
-                <label style="font-size:12px; margin-bottom:6px; display:block;">מידות חלקים בס"מ</label>
-                <div style="display:grid; grid-template-columns:repeat(${parts.length >= 3 ? 2 : parts.length}, 1fr); gap:8px;">${cells}</div>
-            </div>`;
-        } else {
-            partsUI.innerHTML = '';
+        // Render flexible fixed-panel split counters only when fixed panels exist
+        const splitUI = card.querySelector('.shower-fixed-split-ui');
+        if (splitUI) {
+            const prevSplits = getShowerFixedSplitsFromCard(card);
+            const panels = getShowerFixedPanelsList(card);
+            if (panels.length === 0) {
+                splitUI.innerHTML = '';
+            } else if (panels.length === 1 && (cfg !== 'corner' && cfg !== 'corner_sliding')) {
+                const v = prevSplits.single || 1;
+                splitUI.innerHTML = `<div class="row"><div><label style="font-size:12px;">חלוקת קבוע לזכוכיות</label><input type="number" class="sh-fixed-split" data-split="single" min="1" max="6" value="${v}" style="padding:7px; font-size:13px; margin-bottom:0;" oninput="updateShowerPartsDimsOnly(this.closest('.card')); refreshLiveSketchIfOpen(this.closest('.card'));"></div></div>`;
+            } else {
+                const splitFields = panels.map(p => {
+                    const v = prevSplits[p.id] || 1;
+                    return `<div><label style="font-size:12px;">זכוכיות ב${p.label}</label><input type="number" class="sh-fixed-split" data-split="${p.id}" min="1" max="6" value="${v}" style="padding:7px; font-size:13px; margin-bottom:0;" oninput="updateShowerPartsDimsOnly(this.closest('.card')); refreshLiveSketchIfOpen(this.closest('.card'));"></div>`;
+                }).join('');
+                splitUI.innerHTML = `<div class="row">${splitFields}</div>`;
+            }
         }
 
+        updateShowerPartsDimsOnly(card);
         updateShowerCutoutsVisibility(card);
     }
 
@@ -4068,7 +4228,7 @@
             if (!nextH || nextH === '145') nextH = '190';
         }
 
-        if (config === 'front' || config === 'sliding' || config === 'bath') {
+        if (config === 'front' || config === 'sliding' || config === 'bath' || config === 'glass_wall') {
             dimsSection.innerHTML = `
                 <div class="row" style="margin-top:6px">
                     <div><label>רוחב פתח בס"מ</label><input type="number" class="w-input" placeholder="120" value="${prevW}" oninput="refreshLiveSketchIfOpen(this.closest('.card'))"></div>
@@ -4082,6 +4242,8 @@
                         <option value="fix_wing_fix">קבוע + דלת הזזה + קבוע</option>
                         <option value="2fix_2wing">2 קבועים + 2 דלתות הזזה</option>
                     </select>`;
+            } else if (config === 'glass_wall') {
+                layoutUI.innerHTML = '';
             } else if (config === 'bath') {
                 layoutUI.innerHTML = `
                     <label>הרכב:</label>
@@ -4345,11 +4507,12 @@
                 corner: 'מקלחון פינתי',
                 sliding: 'מקלחון חזיתי הזזה',
                 corner_sliding: 'מקלחון פינתי הזזה',
-                bath: 'אמבטיון'
+                bath: 'אמבטיון',
+                glass_wall: 'קיר זכוכית'
             };
             const configName = cfgNames[configVal] || 'מקלחון';
             specsLines.push(`דגם: ${configName}`);
-            const isLinear = (configVal === 'front' || configVal === 'sliding' || configVal === 'bath');
+            const isLinear = (configVal === 'front' || configVal === 'sliding' || configVal === 'bath' || configVal === 'glass_wall');
             if (isLinear) {
                 const layoutEl = card.querySelector('.shower-layout-type');
                 if (layoutEl) specsLines.push(`הרכב: ${layoutEl.options[layoutEl.selectedIndex].text}`);
@@ -4402,8 +4565,21 @@
             const hwColor = card.querySelector('.hardware-color').value;
             const mountEl = card.querySelector('.shower-mount');
             const mountName = mountEl ? mountEl.options[mountEl.selectedIndex].text : '';
+            const sealColor = card.querySelector('.seal-color') ? card.querySelector('.seal-color').value : 'שקוף';
             const hwList = [hwColor, mountName, handleName].filter(Boolean);
-            specsLines.push(`פרזול: ${hwList.join(', ')}`);
+            specsLines.push(`פרזול: ${hwList.join(', ')} | מגבים: ${sealColor}`);
+            if (hasShowerFixedPanel(card)) {
+                const ancEl = card.querySelector('.shower-fixed-anchor');
+                const ancTxt = ancEl ? ancEl.options[ancEl.selectedIndex].text : 'פרופיל U';
+                const hasFloorClip = card.querySelector('.cb-floor-clip') && card.querySelector('.cb-floor-clip').checked;
+                specsLines.push(`עיגון קבוע: ${ancTxt}${hasFloorClip ? ' + זווית רצפה' : ''}`);
+                const splits = getShowerFixedSplitsFromCard(card);
+                const splitNotes = [];
+                if (splits.single > 1) splitNotes.push(`קבוע מחולק ל-${splits.single} זכוכיות`);
+                if (splits.right > 1) splitNotes.push(`קבוע ימין מחולק ל-${splits.right} זכוכיות`);
+                if (splits.left > 1) splitNotes.push(`קבוע שמאל מחולק ל-${splits.left} זכוכיות`);
+                if (splitNotes.length) specsLines.push(`חלוקת קבועים: ${splitNotes.join(' | ')}`);
+            }
             const showerAddons = [];
             if (card.querySelector('.cb-stab') && card.querySelector('.cb-stab').checked) showerAddons.push('מוט חיזוק עליון');
             if (card.querySelector('.cb-seal') && card.querySelector('.cb-seal').checked) showerAddons.push('סף מים');
@@ -5218,7 +5394,7 @@
         } else if (type === 'shower') {
             const shConfTmp = card.querySelector('.shower-config').value;
             h = parseFloat(card.querySelector('.h-input').value) || (shConfTmp === 'bath' ? 145 : 190);
-            if (shConfTmp === 'front' || shConfTmp === 'sliding' || shConfTmp === 'bath') {
+            if (shConfTmp === 'front' || shConfTmp === 'sliding' || shConfTmp === 'bath' || shConfTmp === 'glass_wall') {
                 w = parseFloat(card.querySelector('.w-input').value) || 120;
             } else {
                 wRight = parseFloat(card.querySelector('.w-right-input').value) || 80;
@@ -5358,14 +5534,55 @@
         if (type === 'shower') {
             const conf = card.querySelector('.shower-config').value;
             const hwColor = card.querySelector('.hardware-color').value;
-            const frameColor = (hwColor === 'שחור מט') ? '#111'
-                : (hwColor === 'גרפיט' ? '#374151'
-                : ((hwColor === 'זהב' || hwColor === 'זהב מוברש' || hwColor === 'זהב מבריק') ? '#b7791f' : '#718096'));
+            const hwColorMap = {
+                'שחור מט': '#111827',
+                'לבן מט': '#cbd5e1',
+                'זהב': '#b7791f',
+                'זהב מבריק': '#c59226',
+                'זהב מוברש': '#b7791f',
+                'ברונזה': '#7c4a21',
+                'רוז גולד': '#b76e79',
+                'גרפיט': '#374151',
+                'ניקל מט': '#64748b',
+                'אלומיניום טבעי': '#94a3b8'
+            };
+            const frameColor = hwColorMap[hwColor] || '#718096';
+            const sealColorName = card.querySelector('.seal-color') ? card.querySelector('.seal-color').value : 'שקוף';
+            const sealDrawColor = ({ 'שחור': '#111827', 'לבן': '#cbd5e1', 'אפור': '#64748b', 'זהב': '#b7791f' })[sealColorName] || '#3182ce';
+            const fixedAnchor = card.querySelector('.shower-fixed-anchor') ? card.querySelector('.shower-fixed-anchor').value : 'u_profile';
+            const hasFloorClip = card.querySelector('.cb-floor-clip') && card.querySelector('.cb-floor-clip').checked;
             const hasStab = card.querySelector('.cb-stab') && card.querySelector('.cb-stab').checked;
             const hasSeal = card.querySelector('.cb-seal') && card.querySelector('.cb-seal').checked;
             const handleType = card.querySelector('.handle-type') ? card.querySelector('.handle-type').value : 'knob';
             const partWidths = getShowerPartWidthsFromCard(card);
             const getPartNum = (k) => { const n = parseFloat(partWidths[k]); return (isFinite(n) && n > 0) ? n : 0; };
+            const drawFixedPanelStyled = (fx, fy, fw, fh, wallEdge, prefix, splitCnt, labelTxt) => {
+                // Draw internal vertical split lines if fixed panel is split into 2+ glass pieces
+                if (splitCnt > 1) {
+                    const weights = [];
+                    for (let i = 1; i <= splitCnt; i++) weights.push(getPartNum(`${prefix}_${i}`) || 1);
+                    const sumW = weights.reduce((a, b) => a + b, 0) || splitCnt;
+                    let curX = fx;
+                    for (let i = 0; i < splitCnt; i++) {
+                        const segW = (weights[i] / sumW) * fw;
+                        if (i > 0) {
+                            c.save();
+                            c.strokeStyle = frameColor;
+                            c.lineWidth = 2.5;
+                            c.setLineDash([7, 4]);
+                            c.beginPath(); c.moveTo(curX, fy); c.lineTo(curX, fy + fh); c.stroke();
+                            c.restore();
+                        }
+                        const segCm = getPartNum(`${prefix}_${i + 1}`);
+                        drawPanelLabel(curX, fy, segW, `${labelTxt} ${i + 1}`, segCm);
+                        curX += segW;
+                    }
+                } else {
+                    drawPanelLabel(fx, fy, fw, labelTxt, getPartNum(prefix));
+                }
+                // Draw wall anchoring (U-profile or wall clips) + optional floor clip
+                drawShowerFixedAnchor(c, fx, fy, fw, fh, wallEdge, fixedAnchor, hasFloorClip, frameColor, splitCnt);
+            };
 
             const drawHingeDoor = (x, y, pw, ph, hingeSide) => {
                 // hingeSide === 'left' => base on left (triangle points right), handle on right
@@ -5396,9 +5613,10 @@
             const shCutouts = hasShowerFixedPanel(card) ? getShowerCutoutsFromCard(card) : [];
             const fixedRects = [];
 
-            if (conf === 'front' || conf === 'sliding' || conf === 'bath') {
+            if (conf === 'front' || conf === 'sliding' || conf === 'bath' || conf === 'glass_wall') {
                 c.strokeRect(startX, startY, dw, dh);
-                const layout = card.querySelector('.shower-layout-type').value;
+                const layoutEl = card.querySelector('.shower-layout-type');
+                const layout = (conf === 'glass_wall') ? 'walkin' : (layoutEl ? layoutEl.value : '1wing');
                 const fixedSide = card.querySelector('.shower-fixed-side') ? card.querySelector('.shower-fixed-side').value : 'left';
                 const hingeSide = card.querySelector('.shower-hinge-side') ? card.querySelector('.shower-hinge-side').value : 'right';
                 const hingeMount = card.querySelector('.shower-hinge-mount') ? card.querySelector('.shower-hinge-mount').value : 'wall';
@@ -5412,7 +5630,7 @@
                     drawHingeDoor(startX, startY, dw, dh, hingeSide);
                 } else if (layout === 'walkin' || layout === 'bath_fixed') {
                     fixedRects.push({ x: startX, y: startY, w: dw, h: dh, wCm: w, side: 'full' });
-                    drawPanelLabel(startX, startY, dw, 'קבוע', 0);
+                    drawFixedPanelStyled(startX, startY, dw, dh, 'left', 'fixed', getShowerSplitCount(card, 'single'), 'קבוע');
                 } else if (layout === '2wing') {
                     const dL = getPartNum('door_l'), dR = getPartNum('door_r');
                     const [wLpx, wRpx] = (dL && dR) ? computeProportionalPx([dL, dR], dw) : [dw / 2, dw / 2];
@@ -5430,7 +5648,8 @@
                     drawPanelLabel(startX, startY, px1, 'כנף 1', p1);
                     drawPanelLabel(startX + px1, startY, px2, 'כנף 2', p2);
                 } else if (layout === 'fix_wing' || layout === 'bath_fix_wing' || layout === 'sliding') {
-                    const fCm = getPartNum('fixed'), dCm = getPartNum('door');
+                    const spSingle = getShowerSplitCount(card, 'single');
+                    const fCm = getShowerFixedGroupTotal(partWidths, 'fixed', spSingle), dCm = getPartNum('door');
                     let fRatio = (layout === 'sliding') ? 0.5 : 0.38;
                     if (fCm && dCm) fRatio = fCm / (fCm + dCm);
                     else if (fCm && w > fCm) fRatio = fCm / w;
@@ -5445,7 +5664,7 @@
 
                     c.beginPath(); c.moveTo(splitX, startY); c.lineTo(splitX, startY + dh); c.stroke();
                     fixedRects.push({ x: fixX, y: startY, w: fixW, h: dh, wCm: fCm || Math.round(w * fRatio), side: fixedSide });
-                    drawPanelLabel(fixX, startY, fixW, 'קבוע', fCm);
+                    drawFixedPanelStyled(fixX, startY, fixW, dh, fixedSide, 'fixed', spSingle, 'קבוע');
 
                     if (layout === 'sliding') {
                         const slideDir = (fixedSide === 'left') ? 'left' : 'right';
@@ -5465,7 +5684,8 @@
                         if (dCm) drawPanelLabel(doorX, startY, doorW, '', dCm);
                     }
                 } else if (layout === 'fix_wing_fix') {
-                    const fL = getPartNum('fix_l'), dM = getPartNum('door'), fR = getPartNum('fix_r');
+                    const spL = getShowerSplitCount(card, 'left'), spR = getShowerSplitCount(card, 'right');
+                    const fL = getShowerFixedGroupTotal(partWidths, 'fix_l', spL), dM = getPartNum('door'), fR = getShowerFixedGroupTotal(partWidths, 'fix_r', spR);
                     const weights = (fL || dM || fR)
                         ? [fL || w * 0.25, dM || w * 0.5, fR || w * 0.25]
                         : [0.26, 0.48, 0.26];
@@ -5476,8 +5696,8 @@
                     c.stroke();
                     fixedRects.push({ x: startX, y: startY, w: wFL, h: dh, wCm: fL || Math.round(w * (wFL / dw)), side: 'left' });
                     fixedRects.push({ x: startX + wFL + wD, y: startY, w: wFR, h: dh, wCm: fR || Math.round(w * (wFR / dw)), side: 'right' });
-                    drawPanelLabel(startX, startY, wFL, 'קבוע', fL);
-                    drawPanelLabel(startX + wFL + wD, startY, wFR, 'קבוע', fR);
+                    drawFixedPanelStyled(startX, startY, wFL, dh, 'left', 'fix_l', spL, 'קבוע');
+                    drawFixedPanelStyled(startX + wFL + wD, startY, wFR, dh, 'right', 'fix_r', spR, 'קבוע');
                     if (conf === 'sliding') {
                         drawArrow(c, startX + wFL + wD / 2, startY + dh / 2, hingeSide === 'right' ? 'right' : 'left');
                         const hx = (hingeSide === 'right') ? (startX + wFL + 22) : (startX + wFL + wD - 22);
@@ -5487,7 +5707,8 @@
                     }
                     if (dM) drawPanelLabel(startX + wFL, startY, wD, '', dM);
                 } else if (layout === '2fix_2wing') {
-                    const fL = getPartNum('fix_l'), dL = getPartNum('door_l'), dR = getPartNum('door_r'), fR = getPartNum('fix_r');
+                    const spL = getShowerSplitCount(card, 'left'), spR = getShowerSplitCount(card, 'right');
+                    const fL = getShowerFixedGroupTotal(partWidths, 'fix_l', spL), dL = getPartNum('door_l'), dR = getPartNum('door_r'), fR = getShowerFixedGroupTotal(partWidths, 'fix_r', spR);
                     const weights = (fL || dL || dR || fR)
                         ? [fL || w * 0.22, dL || w * 0.28, dR || w * 0.28, fR || w * 0.22]
                         : [0.22, 0.28, 0.28, 0.22];
@@ -5500,8 +5721,8 @@
                     c.stroke();
                     fixedRects.push({ x: startX, y: startY, w: wFL, h: dh, wCm: fL || Math.round(w * (wFL / dw)), side: 'left' });
                     fixedRects.push({ x: x3, y: startY, w: wFR, h: dh, wCm: fR || Math.round(w * (wFR / dw)), side: 'right' });
-                    drawPanelLabel(startX, startY, wFL, 'קבוע', fL);
-                    drawPanelLabel(x3, startY, wFR, 'קבוע', fR);
+                    drawFixedPanelStyled(startX, startY, wFL, dh, 'left', 'fix_l', spL, 'קבוע');
+                    drawFixedPanelStyled(x3, startY, wFR, dh, 'right', 'fix_r', spR, 'קבוע');
                     if (conf === 'sliding') {
                         drawArrow(c, x1 + wDL / 2, startY + dh / 2, 'left');
                         drawArrow(c, x2 + wDR / 2, startY + dh / 2, 'right');
@@ -5521,7 +5742,7 @@
                     c.restore();
                 }
                 if (hasSeal) {
-                    c.save(); c.lineWidth = 5; c.strokeStyle = "#3182ce";
+                    c.save(); c.lineWidth = 5; c.strokeStyle = sealDrawColor;
                     c.beginPath(); c.moveTo(startX, startY + dh); c.lineTo(startX + dw, startY + dh); c.stroke();
                     c.restore();
                 }
@@ -5545,19 +5766,31 @@
                 const hingeL = card.querySelector('.shower-hinge-l') ? card.querySelector('.shower-hinge-l').value : 'fixed';
                 const hingeR = card.querySelector('.shower-hinge-r') ? card.querySelector('.shower-hinge-r').value : 'fixed';
 
+                const spCornerL = getShowerSplitCount(card, 'left');
+                const spCornerR = getShowerSplitCount(card, 'right');
                 drawCornerShowerSide(c, startX, startY, pxL, dh, typeL, 'left', handleType, frameColor, {
                     hingeMount: hingeL,
-                    fixCm: getPartNum('l_fix'),
+                    fixCm: getShowerFixedGroupTotal(partWidths, 'l_fix', spCornerL),
                     doorCm: getPartNum('l_door'),
                     sideWcm: wLeft,
-                    fixedRects
+                    fixedRects,
+                    fixedAnchor,
+                    hasFloorClip,
+                    splitCount: spCornerL,
+                    partWidths,
+                    fixPrefix: 'l_fix'
                 });
                 drawCornerShowerSide(c, rightX, startY, pxR, dh, typeR, 'right', handleType, frameColor, {
                     hingeMount: hingeR,
-                    fixCm: getPartNum('r_fix'),
+                    fixCm: getShowerFixedGroupTotal(partWidths, 'r_fix', spCornerR),
                     doorCm: getPartNum('r_door'),
                     sideWcm: wRight,
-                    fixedRects
+                    fixedRects,
+                    fixedAnchor,
+                    hasFloorClip,
+                    splitCount: spCornerR,
+                    partWidths,
+                    fixPrefix: 'r_fix'
                 });
 
                 if (hasStab) {
@@ -5566,7 +5799,7 @@
                     c.restore();
                 }
                 if (hasSeal) {
-                    c.save(); c.lineWidth = 5; c.strokeStyle = "#3182ce";
+                    c.save(); c.lineWidth = 5; c.strokeStyle = sealDrawColor;
                     c.beginPath();
                     c.moveTo(startX, startY + dh); c.lineTo(startX + pxL, startY + dh);
                     c.moveTo(rightX, startY + dh); c.lineTo(rightX + pxR, startY + dh);
@@ -6405,6 +6638,199 @@
         ctx.restore();
     }
 
+    function drawShowerFixedAnchor(ctx, x, y, w, h, wallEdge, anchorType, hasFloorClip, color, splitCount = 1) {
+        ctx.save();
+        ctx.fillStyle = color || '#4a5568';
+        ctx.strokeStyle = color || '#4a5568';
+        if (anchorType === 'u_profile') {
+            // Continuous U-profile bar along the wall edge
+            const ux = (wallEdge === 'right') ? (x + w - 7) : (x - 1);
+            ctx.fillRect(ux, y, 8, h);
+            ctx.font = "bold 11px Rubik, Arial";
+            ctx.textAlign = "center";
+            ctx.fillText("U", ux + 4, y - 6);
+        } else {
+            // Wall mounting clips/angles (2-3 clips along wall edge)
+            const cx = (wallEdge === 'right') ? (x + w - 9) : (x - 1);
+            const positions = h > 360 ? [0.15, 0.5, 0.85] : [0.18, 0.82];
+            positions.forEach(p => {
+                ctx.fillRect(cx, y + h * p - 7, 10, 14);
+            });
+        }
+        if (hasFloorClip) {
+            const segs = Math.max(1, splitCount || 1);
+            for (let i = 0; i < segs; i++) {
+                const segX = x + (w / segs) * (i + 0.5);
+                ctx.fillRect(segX - 8, y + h - 8, 16, 9);
+            }
+        }
+        ctx.restore();
+    }
+
+    let _lastShowerHardwareText = '';
+    function buildShowerHardwareListText(card) {
+        if (!card) return '';
+        const cfg = card.querySelector('.shower-config') ? card.querySelector('.shower-config').value : 'front';
+        const isLinear = (cfg === 'front' || cfg === 'sliding' || cfg === 'bath' || cfg === 'glass_wall');
+        const lay = (cfg === 'glass_wall') ? 'walkin' : (card.querySelector('.shower-layout-type') ? card.querySelector('.shower-layout-type').value : '1wing');
+        const glass = card.querySelector('.glass-type') ? card.querySelector('.glass-type').value : 'מחוסמת 8 מ"מ';
+        const hwColor = card.querySelector('.hardware-color') ? card.querySelector('.hardware-color').value : 'ניקל מבריק';
+        const sealColor = card.querySelector('.seal-color') ? card.querySelector('.seal-color').value : 'שקוף';
+        const handleEl = card.querySelector('.handle-type');
+        const handleVal = handleEl ? handleEl.value : 'knob';
+        const handleName = handleEl ? handleEl.options[handleEl.selectedIndex].text : 'ידית כפתור';
+        const fixedAnchor = card.querySelector('.shower-fixed-anchor') ? card.querySelector('.shower-fixed-anchor').value : 'u_profile';
+        const hasFloorClip = card.querySelector('.cb-floor-clip') && card.querySelector('.cb-floor-clip').checked;
+        const hasStab = card.querySelector('.cb-stab') && card.querySelector('.cb-stab').checked;
+        const hasSeal = card.querySelector('.cb-seal') && card.querySelector('.cb-seal').checked;
+        const partWidths = getShowerPartWidthsFromCard(card);
+        const h = parseFloat(card.querySelector('.h-input') ? card.querySelector('.h-input').value : '') || (cfg === 'bath' ? 145 : 190);
+        const w = parseFloat(card.querySelector('.w-input') ? card.querySelector('.w-input').value : '') || 120;
+        const wR = parseFloat(card.querySelector('.w-right-input') ? card.querySelector('.w-right-input').value : '') || 80;
+        const wL = parseFloat(card.querySelector('.w-left-input') ? card.querySelector('.w-left-input').value : '') || 80;
+        const hingesPerDoor = (h > 210 || glass.includes('10')) ? 3 : 2;
+
+        let wallHinges = 0, glassHinges = 0, slidingDoors = 0, hingeDoors = 0;
+        let fixedPanesTotal = 0, fixedGroups = 0, interFixedConnectors = 0, cornerFixedJoin = false;
+        let uProfileCm = 0, doorTotalWidthCm = 0;
+        let magnetType = '';
+
+        if (isLinear) {
+            if (lay === '1wing' || lay === 'bath_1wing') {
+                hingeDoors = 1; wallHinges = hingesPerDoor; doorTotalWidthCm = w; magnetType = 'זוג מגנט 180° (דלת לקיר)';
+            } else if (lay === '2wing') {
+                hingeDoors = 2; wallHinges = hingesPerDoor * 2; doorTotalWidthCm = w; magnetType = 'זוג מגנט 180° (דלת לדלת)';
+            } else if (lay === 'bath_harmonica') {
+                hingeDoors = 2; wallHinges = hingesPerDoor; glassHinges = hingesPerDoor; doorTotalWidthCm = w;
+            } else if (lay === 'walkin' || lay === 'bath_fixed') {
+                const sp = getShowerSplitCount(card, 'single');
+                fixedGroups = 1; fixedPanesTotal = sp; interFixedConnectors = Math.max(0, sp - 1) * 2;
+                uProfileCm = h;
+            } else if (lay === 'fix_wing' || lay === 'bath_fix_wing') {
+                const sp = getShowerSplitCount(card, 'single');
+                const hm = card.querySelector('.shower-hinge-mount') ? card.querySelector('.shower-hinge-mount').value : 'wall';
+                hingeDoors = 1;
+                if (hm === 'fixed') glassHinges = hingesPerDoor; else wallHinges = hingesPerDoor;
+                fixedGroups = 1; fixedPanesTotal = sp; interFixedConnectors = Math.max(0, sp - 1) * 2;
+                const dW = parseFloat(partWidths.door) || Math.round(w * 0.62);
+                doorTotalWidthCm = dW; uProfileCm = h;
+                magnetType = 'זוג מגנט 180°';
+            } else if (lay === 'sliding') {
+                const sp = getShowerSplitCount(card, 'single');
+                slidingDoors = 1; fixedGroups = 1; fixedPanesTotal = sp; interFixedConnectors = Math.max(0, sp - 1) * 2;
+                uProfileCm = h; doorTotalWidthCm = parseFloat(partWidths.door) || Math.round(w * 0.5);
+                magnetType = 'זוג מגנט 180°';
+            } else if (lay === 'fix_wing_fix') {
+                const spR = getShowerSplitCount(card, 'right'), spL = getShowerSplitCount(card, 'left');
+                fixedGroups = 2; fixedPanesTotal = spR + spL;
+                interFixedConnectors = (Math.max(0, spR - 1) + Math.max(0, spL - 1)) * 2;
+                uProfileCm = h * 2;
+                doorTotalWidthCm = parseFloat(partWidths.door) || Math.round(w * 0.48);
+                if (cfg === 'sliding') { slidingDoors = 1; } else { hingeDoors = 1; glassHinges = hingesPerDoor; }
+                magnetType = 'זוג מגנט 180°';
+            } else if (lay === '2fix_2wing') {
+                const spR = getShowerSplitCount(card, 'right'), spL = getShowerSplitCount(card, 'left');
+                fixedGroups = 2; fixedPanesTotal = spR + spL;
+                interFixedConnectors = (Math.max(0, spR - 1) + Math.max(0, spL - 1)) * 2;
+                uProfileCm = h * 2;
+                doorTotalWidthCm = (parseFloat(partWidths.door_r) || Math.round(w * 0.28)) + (parseFloat(partWidths.door_l) || Math.round(w * 0.28));
+                if (cfg === 'sliding') { slidingDoors = 2; } else { hingeDoors = 2; glassHinges = hingesPerDoor * 2; }
+                magnetType = 'זוג מגנט 180° (דלת לדלת)';
+            }
+        } else {
+            const typeR = card.querySelector('.shower-side-r') ? card.querySelector('.shower-side-r').value : 'wing';
+            const typeL = card.querySelector('.shower-side-l') ? card.querySelector('.shower-side-l').value : 'wing';
+            const hmR = card.querySelector('.shower-hinge-r') ? card.querySelector('.shower-hinge-r').value : 'fixed';
+            const hmL = card.querySelector('.shower-hinge-l') ? card.querySelector('.shower-hinge-l').value : 'fixed';
+            const spR = getShowerSplitCount(card, 'right'), spL = getShowerSplitCount(card, 'left');
+            const handleSide = (sType, sHm, sW, sp, dKey) => {
+                if (sType === 'wing') {
+                    hingeDoors += 1; wallHinges += hingesPerDoor; doorTotalWidthCm += sW;
+                } else if (sType === 'fix') {
+                    fixedGroups += 1; fixedPanesTotal += sp; interFixedConnectors += Math.max(0, sp - 1) * 2; uProfileCm += h;
+                } else if (sType === 'fix_wing') {
+                    hingeDoors += 1; fixedGroups += 1; fixedPanesTotal += sp; interFixedConnectors += Math.max(0, sp - 1) * 2; uProfileCm += h;
+                    if (sHm === 'wall') wallHinges += hingesPerDoor; else glassHinges += hingesPerDoor;
+                    doorTotalWidthCm += parseFloat(partWidths[dKey]) || Math.round(sW * 0.58);
+                } else if (sType === 'fix_slide') {
+                    slidingDoors += 1; fixedGroups += 1; fixedPanesTotal += sp; interFixedConnectors += Math.max(0, sp - 1) * 2; uProfileCm += h;
+                    doorTotalWidthCm += parseFloat(partWidths[dKey]) || Math.round(sW * 0.52);
+                }
+            };
+            handleSide(typeR, hmR, wR, spR, 'r_door');
+            handleSide(typeL, hmL, wL, spL, 'l_door');
+            if (typeR === 'fix' && typeL === 'fix') cornerFixedJoin = true;
+            if ((hingeDoors + slidingDoors) >= 1) magnetType = 'זוג מגנט 90° (מפגש פינתי)';
+        }
+
+        const totalDoors = hingeDoors + slidingDoors;
+        const lines = [];
+        lines.push(`זכוכית: ${glass} | גוון פרזול: ${hwColor} | גוון מגבים: ${sealColor}`);
+        lines.push('');
+        lines.push('פרזול:');
+        if (wallHinges > 0) lines.push(`• ציר קיר-זכוכית 90°: ${wallHinges} יח'`);
+        if (glassHinges > 0) lines.push(`• ציר זכוכית-זכוכית 180°: ${glassHinges} יח'`);
+        if (slidingDoors > 0) {
+            lines.push(`• מערכת הזזה (${cfg === 'corner_sliding' ? 'פינתית' : 'חזיתית'}): מסילה עליונה + ${slidingDoors} סט גלגלים + מוביל תחתון וסטופרים`);
+        }
+        if (fixedPanesTotal > 0) {
+            if (fixedAnchor === 'u_profile') {
+                const bars = Math.ceil(uProfileCm / 250);
+                lines.push(`• פרופיל U לקיר: ${(uProfileCm / 100).toFixed(2)} מ' (${bars} מוטות)`);
+            } else {
+                const clipsPerWall = h > 205 ? 3 : 2;
+                lines.push(`• זוויות קיר-זכוכית: ${fixedGroups * clipsPerWall} יח'`);
+            }
+            if (hasFloorClip) lines.push(`• זוויות רצפה לקבוע: ${fixedPanesTotal} יח'`);
+            if (interFixedConnectors > 0) lines.push(`• מחבר זכוכית-זכוכית 180° (חלוקת קבוע): ${interFixedConnectors} יח'`);
+            if (cornerFixedJoin) lines.push(`• זווית זכוכית-זכוכית 90° (חיבור פינתי): 2 יח'`);
+        }
+        if (totalDoors > 0 && handleVal !== 'none') {
+            lines.push(`• ${handleName}: ${totalDoors} יח'`);
+        }
+        if (hasStab && fixedGroups > 0) {
+            lines.push(`• מוט חיזוק עליון + תושבות: ${fixedGroups} יח'`);
+        }
+        lines.push('');
+        lines.push(`אטמים ומגבים (${sealColor}, ל-${glass}):`);
+        if (hingeDoors > 0) {
+            lines.push(`• מגב תחתון כפול לדלת: ${hingeDoors} יח' (סה"כ ~${doorTotalWidthCm} ס"מ)`);
+            lines.push(`• אטם ציר אנכי (גובה ${h} ס"מ): ${hingeDoors} יח'`);
+        }
+        if (slidingDoors > 0) {
+            lines.push(`• אטם אנכי / אף מים להזזה (גובה ${h} ס"מ): ${slidingDoors * 2} יח'`);
+        }
+        if (magnetType) lines.push(`• ${magnetType}: 1 סט`);
+        if (hasSeal) {
+            const sealLen = isLinear ? w : (wR + wL);
+            lines.push(`• סף מים תחתון: ~${sealLen} ס"מ`);
+        }
+        lines.push(`• סיליקון ניטרלי אנטי-עובש: 1 שפופרת`);
+        return lines.join('\n');
+    }
+
+    function openShowerHardwareModal(card) {
+        _lastShowerHardwareText = buildShowerHardwareListText(card);
+        const body = document.getElementById('showerHardwareModalBody');
+        if (body) body.textContent = _lastShowerHardwareText;
+        openModal('showerHardwareModal');
+    }
+
+    function copyShowerHardwareList() {
+        if (!_lastShowerHardwareText) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(_lastShowerHardwareText).then(() => showToast('רשימת הפרזול הועתקה'));
+        } else {
+            showToast('העתק ידנית מהחלון');
+        }
+    }
+
+    function shareShowerHardwareWhatsapp() {
+        if (!_lastShowerHardwareText) return;
+        const msg = encodeURIComponent(`הזמנת פרזול ואטמים למקלחון:\n\n${_lastShowerHardwareText}`);
+        window.open(`https://wa.me/?text=${msg}`, '_blank');
+    }
+
     function drawShowerHandle(ctx, x, y, handleType, color) {
         if (!handleType || handleType === 'none') return;
         ctx.save();
@@ -6451,9 +6877,32 @@
             const hx = (hSide === 'left') ? (x + w - 22) : (x + 22);
             drawShowerHandle(ctx, hx, y + h / 2, handleType, color);
         } else if (sideType === 'fix') {
+            const spCnt = opts.splitCount || 1;
+            const pw = opts.partWidths || {};
+            const pref = opts.fixPrefix || 'fix';
             if (fixedRects) fixedRects.push({ x, y, w, h, wCm: sideWcm, side: sideDir });
-            drawLbl(x, w, "קבוע", 0);
+            if (spCnt > 1) {
+                const ws = [];
+                for (let i = 1; i <= spCnt; i++) ws.push(parseFloat(pw[`${pref}_${i}`]) || 1);
+                const sw = ws.reduce((a, b) => a + b, 0) || spCnt;
+                let cx = x;
+                for (let i = 0; i < spCnt; i++) {
+                    const segW = (ws[i] / sw) * w;
+                    if (i > 0) {
+                        ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.setLineDash([7, 4]);
+                        ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(cx, y + h); ctx.stroke(); ctx.restore();
+                    }
+                    drawLbl(cx, segW, `קבוע ${i + 1}`, parseFloat(pw[`${pref}_${i + 1}`]) || 0);
+                    cx += segW;
+                }
+            } else {
+                drawLbl(x, w, "קבוע", 0);
+            }
+            drawShowerFixedAnchor(ctx, x, y, w, h, sideDir, opts.fixedAnchor || 'u_profile', !!opts.hasFloorClip, color, spCnt);
         } else if (sideType === 'fix_wing' || sideType === 'fix_slide') {
+            const spCnt = opts.splitCount || 1;
+            const pw = opts.partWidths || {};
+            const pref = opts.fixPrefix || 'fix';
             let fRatio = (sideType === 'fix_slide') ? 0.48 : 0.42;
             if (fixCm && doorCm) fRatio = fixCm / (fixCm + doorCm);
             else if (fixCm && sideWcm > fixCm) fRatio = fixCm / sideWcm;
@@ -6479,7 +6928,26 @@
             ctx.stroke();
 
             if (fixedRects) fixedRects.push({ x: fixX, y, w: fixW, h, wCm: fixCm || Math.round(sideWcm * fRatio), side: sideDir });
-            drawLbl(fixX, fixW, "קבוע", fixCm);
+            if (spCnt > 1) {
+                const ws = [];
+                for (let i = 1; i <= spCnt; i++) ws.push(parseFloat(pw[`${pref}_${i}`]) || 1);
+                const sw = ws.reduce((a, b) => a + b, 0) || spCnt;
+                let cx = fixX;
+                for (let i = 0; i < spCnt; i++) {
+                    const segW = (ws[i] / sw) * fixW;
+                    if (i > 0) {
+                        ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.setLineDash([7, 4]);
+                        ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(cx, y + h); ctx.stroke(); ctx.restore();
+                    }
+                    drawLbl(cx, segW, `קבוע ${i + 1}`, parseFloat(pw[`${pref}_${i + 1}`]) || 0);
+                    cx += segW;
+                }
+            } else {
+                drawLbl(fixX, fixW, "קבוע", fixCm);
+            }
+            if (fixedAtWall) {
+                drawShowerFixedAnchor(ctx, fixX, y, fixW, h, sideDir, opts.fixedAnchor || 'u_profile', !!opts.hasFloorClip, color, spCnt);
+            }
             if (doorCm) drawLbl(doorX, doorW, "", doorCm);
 
             if (sideType === 'fix_slide') {
